@@ -1,0 +1,352 @@
+{
+  "name": "07 - Analytics",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 2 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "g1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Daily 2AM Schedule"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "analytics",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "id": "g1b2c3d4-0010-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "webhookId": "analytics-webhook"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list",
+          "__rl": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        300,
+        0
+      ],
+      "id": "g1b2c3d4-0002-4000-8000-000000000001",
+      "name": "Load Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Messages",
+          "mode": "list",
+          "__rl": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        300,
+        250
+      ],
+      "id": "g1b2c3d4-0003-4000-8000-000000000001",
+      "name": "Load Messages",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Conversations",
+          "mode": "list",
+          "__rl": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        300,
+        500
+      ],
+      "id": "g1b2c3d4-0004-4000-8000-000000000001",
+      "name": "Load Conversations",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst now = new Date();\nconst today = now.toISOString().split('T')[0];\n\nconst stats = {\n  date: today,\n  totalLeads: leads.length,\n  byStage: {},\n  byStatus: {},\n  byCategory: {},\n  byCity: {},\n  avgLeadScore: 0,\n  avgWebsiteScore: 0,\n  avgDigitalScore: 0,\n  newToday: 0,\n  contactedToday: 0,\n  converted: 0,\n  lost: 0\n};\n\nlet totalLeadScore = 0;\nlet totalWebsiteScore = 0;\nlet totalDigitalScore = 0;\nlet scoreCount = 0;\n\nfor (const item of leads) {\n  const l = item.json;\n  const stage = l['Current Stage'] || 'unknown';\n  const status = l.Status || 'unknown';\n  const category = l.Category || 'unknown';\n  const city = l.City || 'unknown';\n\n  stats.byStage[stage] = (stats.byStage[stage] || 0) + 1;\n  stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;\n  stats.byCategory[category] = (stats.byCategory[category] || 0) + 1;\n  stats.byCity[city] = (stats.byCity[city] || 0) + 1;\n\n  const ls = parseFloat(l['Lead Score']) || 0;\n  const ws = parseFloat(l['Website Score']) || 0;\n  const ds = parseFloat(l['Digital Score']) || 0;\n  totalLeadScore += ls;\n  totalWebsiteScore += ws;\n  totalDigitalScore += ds;\n  scoreCount++;\n\n  if (l['Created At'] && l['Created At'].startsWith(today)) stats.newToday++;\n  if (status === 'contacted') stats.contactedToday++;\n  if (status === 'won') stats.converted++;\n  if (status === 'lost') stats.lost++;\n}\n\nif (scoreCount > 0) {\n  stats.avgLeadScore = Math.round(totalLeadScore / scoreCount);\n  stats.avgWebsiteScore = Math.round(totalWebsiteScore / scoreCount);\n  stats.avgDigitalScore = Math.round(totalDigitalScore / scoreCount);\n}\n\nstats.conversionRate = stats.totalLeads > 0 ? Math.round((stats.converted / stats.totalLeads) * 100) : 0;\n\nreturn [{ json: stats }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "g1b2c3d4-0005-4000-8000-000000000001",
+      "name": "Calculate Lead Stats"
+    },
+    {
+      "parameters": {
+        "jsCode": "const messages = $input.all();\nconst now = new Date();\nconst today = now.toISOString().split('T')[0];\n\nconst stats = {\n  totalMessages: messages.length,\n  inbound: 0,\n  outbound: 0,\n  sentToday: 0,\n  receivedToday: 0,\n  byChannel: {},\n  avgMessagesPerLead: 0,\n  responseRate: 0\n};\n\nconst leadsContacted = new Set();\nconst leadsReplied = new Set();\n\nfor (const item of messages) {\n  const m = item.json;\n  const direction = (m.Direction || '').toLowerCase();\n  const channel = m.Channel || 'unknown';\n  const ts = m.Timestamp || '';\n\n  if (direction === 'inbound') stats.inbound++;\n  else stats.outbound++;\n\n  stats.byChannel[channel] = (stats.byChannel[channel] || 0) + 1;\n\n  if (ts.startsWith(today)) {\n    if (direction === 'outbound') stats.sentToday++;\n    if (direction === 'inbound') stats.receivedToday++;\n  }\n\n  const leadId = m['Lead Id'];\n  if (leadId) {\n    if (direction === 'outbound') leadsContacted.add(leadId);\n    if (direction === 'inbound') leadsReplied.add(leadId);\n  }\n}\n\nstats.uniqueLeadsContacted = leadsContacted.size;\nstats.uniqueLeadsReplied = leadsReplied.size;\nstats.responseRate = leadsContacted.size > 0 ? Math.round((leadsReplied.size / leadsContacted.size) * 100) : 0;\nstats.avgMessagesPerLead = leadsContacted.size > 0 ? Math.round(messages.length / leadsContacted.size * 10) / 10 : 0;\n\nreturn [{ json: stats }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        250
+      ],
+      "id": "g1b2c3d4-0006-4000-8000-000000000001",
+      "name": "Calculate Message Stats"
+    },
+    {
+      "parameters": {
+        "jsCode": "const conversations = $input.all();\n\nconst stats = {\n  totalConversations: conversations.length,\n  byState: {},\n  byMood: {},\n  byIntent: {},\n  avgScore: 0\n};\n\nlet totalScore = 0;\nlet count = 0;\n\nfor (const item of conversations) {\n  const c = item.json;\n  const state = c.State || 'unknown';\n  const mood = c.Mood || 'unknown';\n  const intent = c.Intent || 'unknown';\n\n  stats.byState[state] = (stats.byState[state] || 0) + 1;\n  stats.byMood[mood] = (stats.byMood[mood] || 0) + 1;\n  stats.byIntent[intent] = (stats.byIntent[intent] || 0) + 1;\n}\n\nreturn [{ json: stats }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        500
+      ],
+      "id": "g1b2c3d4-0007-4000-8000-000000000001",
+      "name": "Calculate Conversation Stats"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leadStats = $('Calculate Lead Stats').first().json;\nconst msgStats = $('Calculate Message Stats').first().json;\nconst convStats = $('Calculate Conversation Stats').first().json;\n\nconst analytics = {\n  date: leadStats.date,\n  'Total Leads': leadStats.totalLeads,\n  'New Today': leadStats.newToday,\n  'Contacted Today': leadStats.contactedToday,\n  'Converted': leadStats.converted,\n  'Lost': leadStats.lost,\n  'Conversion Rate %': leadStats.conversionRate,\n  'Avg Lead Score': leadStats.avgLeadScore,\n  'Avg Website Score': leadStats.avgWebsiteScore,\n  'Avg Digital Score': leadStats.avgDigitalScore,\n  'Total Messages': msgStats.totalMessages,\n  'Inbound Messages': msgStats.inbound,\n  'Outbound Messages': msgStats.outbound,\n  'Sent Today': msgStats.sentToday,\n  'Received Today': msgStats.receivedToday,\n  'Response Rate %': msgStats.responseRate,\n  'Avg Messages/Lead': msgStats.avgMessagesPerLead,\n  'Total Conversations': convStats.totalConversations,\n  'Active Conversations': convStats.byState?.active || 0,\n  'Hot Leads': leadStats.byStage?.hot || 0,\n  'Top Intent': Object.entries(convStats.byIntent || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'none',\n  'Top Mood': Object.entries(convStats.byMood || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'none',\n  'Raw Lead Stages': JSON.stringify(leadStats.byStage),\n  'Raw Lead Statuses': JSON.stringify(leadStats.byStatus),\n  'Raw Conversation States': JSON.stringify(convStats.byState),\n  'Raw Conversation Moods': JSON.stringify(convStats.byMood)\n};\n\nreturn [{ json: analytics }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        250
+      ],
+      "id": "g1b2c3d4-0008-4000-8000-000000000001",
+      "name": "Merge Analytics"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Analytics",
+          "mode": "list",
+          "__rl": true
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1150,
+        250
+      ],
+      "id": "g1b2c3d4-0009-4000-8000-000000000001",
+      "name": "Store Analytics",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily 2AM Schedule": {
+      "main": [
+        [
+          {
+            "node": "Load Leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Messages",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Conversations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Messages",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Conversations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Leads": {
+      "main": [
+        [
+          {
+            "node": "Calculate Lead Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Messages": {
+      "main": [
+        [
+          {
+            "node": "Calculate Message Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Conversations": {
+      "main": [
+        [
+          {
+            "node": "Calculate Conversation Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Lead Stats": {
+      "main": [
+        [
+          {
+            "node": "Merge Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Message Stats": {
+      "main": [
+        [
+          {
+            "node": "Merge Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Conversation Stats": {
+      "main": [
+        [
+          {
+            "node": "Merge Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Analytics": {
+      "main": [
+        [
+          {
+            "node": "Store Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 2,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

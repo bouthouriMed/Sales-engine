@@ -1,0 +1,392 @@
+{
+  "name": "05 - Follow-up Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Hourly Schedule"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "followup-engine",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        250
+      ],
+      "id": "f1b2c3d4-0012-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "webhookId": "followup-webhook"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list",
+          "__rl": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        300,
+        100
+      ],
+      "id": "f1b2c3d4-0002-4000-8000-000000000001",
+      "name": "Load All Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst now = new Date();\nconst activeLeads = [];\n\nfor (const item of leads) {\n  const l = item.json;\n  const stage = (l['Current Stage'] || '').toLowerCase();\n  const status = (l.Status || '').toLowerCase();\n  const updatedAt = l['Updated At'] || l['Created At'];\n  \n  if (status === 'closed' || status === 'won' || status === 'lost') continue;\n  if (!updatedAt) continue;\n  \n  const lastUpdate = new Date(updatedAt);\n  const hoursSince = (now - lastUpdate) / (1000 * 60 * 60);\n  \n  activeLeads.push({\n    json: {\n      ...l,\n      stage,\n      status,\n      hoursSinceUpdate: Math.round(hoursSince),\n      shouldFollowUp: false,\n      reason: '',\n      action: 'wait'\n    }\n  });\n}\n\nreturn activeLeads;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        100
+      ],
+      "id": "f1b2c3d4-0003-4000-8000-000000000001",
+      "name": "Filter Active Leads"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const l = item.json;\n  const stage = l.stage;\n  const hours = l.hoursSinceUpdate;\n  let action = 'wait';\n  let reason = '';\n  let shouldFollowUp = false;\n\n  switch (stage) {\n    case 'outreach_sent':\n      if (hours >= 24 && hours < 72) {\n        action = 'follow_up';\n        reason = 'No reply after initial outreach (24h+)';\n        shouldFollowUp = true;\n      } else if (hours >= 72 && hours < 168) {\n        action = 'follow_up';\n        reason = 'Ghosted after outreach (3-7 days)';\n        shouldFollowUp = true;\n      } else if (hours >= 168) {\n        action = 'stop';\n        reason = 'No reply after 7+ days';\n      }\n      break;\n    case 'hot':\n      if (hours >= 2) {\n        action = 'follow_up';\n        reason = 'Hot lead - fast follow-up needed';\n        shouldFollowUp = true;\n      }\n      break;\n    case 'scheduling':\n      if (hours >= 4) {\n        action = 'follow_up';\n        reason = 'Scheduling - confirm availability';\n        shouldFollowUp = true;\n      }\n      break;\n    case 'objection_handled':\n      if (hours >= 48) {\n        action = 'follow_up';\n        reason = 'Re-engage after objection handling';\n        shouldFollowUp = true;\n      }\n      break;\n    case 'info_sent':\n      if (hours >= 24) {\n        action = 'follow_up';\n        reason = 'Check if info was received';\n        shouldFollowUp = true;\n      }\n      break;\n    case 'nurturing':\n      if (hours >= 72) {\n        action = 'follow_up';\n        reason = 'Re-engage nurturing lead';\n        shouldFollowUp = true;\n      }\n      break;\n    case 'ghosted':\n      if (hours >= 168) {\n        action = 'stop';\n        reason = 'Long-term ghost - stop';\n      } else if (hours >= 72) {\n        action = 'escalate';\n        reason = 'Ghosted 3+ days - escalate to human';\n      }\n      break;\n    case 'intake':\n      if (hours >= 1) {\n        action = 'follow_up';\n        reason = 'New lead - start outreach';\n        shouldFollowUp = true;\n      }\n      break;\n    default:\n      break;\n  }\n\n  results.push({\n    json: {\n      ...l,\n      action,\n      reason,\n      shouldFollowUp\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        100
+      ],
+      "id": "f1b2c3d4-0004-4000-8000-000000000001",
+      "name": "Follow-up Rules"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst toFollowUp = items.filter(i => i.json.shouldFollowUp);\nconst toStop = items.filter(i => i.json.action === 'stop');\nconst toEscalate = items.filter(i => i.json.action === 'escalate');\nconst toWait = items.filter(i => i.json.action === 'wait');\n\nreturn [{\n  json: {\n    summary: {\n      total: items.length,\n      followUp: toFollowUp.length,\n      stop: toStop.length,\n      escalate: toEscalate.length,\n      wait: toWait.length\n    },\n    followUpLeads: toFollowUp.map(i => ({\n      id: i.json.Id,\n      name: i.json['Business Name'],\n      phone: i.json.Phone,\n      stage: i.json.stage,\n      reason: i.json.reason,\n      hours: i.json.hoursSinceUpdate\n    }))\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1050,
+        100
+      ],
+      "id": "f1b2c3d4-0005-4000-8000-000000000001",
+      "name": "Summarize Actions"
+    },
+    {
+      "parameters": {
+        "jsCode": "const summary = $input.first().json;\nconst followUpLeads = summary.followUpLeads || [];\n\nif (followUpLeads.length === 0) {\n  return [{ json: { noAction: true, message: 'No follow-ups needed' } }];\n}\n\nreturn followUpLeads.map(l => ({ json: l }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        100
+      ],
+      "id": "f1b2c3d4-0006-4000-8000-000000000001",
+      "name": "Split Follow-ups"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nreturn {\n  json: {\n    leadId: lead.id,\n    businessName: lead.name,\n    phone: lead.phone,\n    stage: lead.stage,\n    reason: lead.reason\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1550,
+        0
+      ],
+      "id": "f1b2c3d4-0007-4000-8000-000000000001",
+      "name": "Prepare Outreach"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bothmed.app.n8n.cloud/webhook/follow-up",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={ \"leadId\": \"{{ $json.leadId }}\", \"trigger\": \"follow_up\", \"reason\": \"{{ $json.reason }}\" }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "f1b2c3d4-0008-4000-8000-000000000001",
+      "name": "Trigger Reply Engine"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    success: true,\n    message: 'Follow-up triggered',\n    leadId: $('Prepare Outreach').first().json.leadId\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2050,
+        0
+      ],
+      "id": "f1b2c3d4-0009-4000-8000-000000000001",
+      "name": "Log Follow-up"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leadId = $('Prepare Outreach').first().json.leadId;\nconst reason = $('Prepare Outreach').first().json.reason;\n\nlet stage = 'follow_up_sent';\nif (reason && reason.toLowerCase().includes('hot')) stage = 'hot';\nif (reason && reason.toLowerCase().includes('scheduling')) stage = 'scheduling';\n\nreturn {\n  json: {\n    Id: leadId,\n    'Current Stage': stage,\n    'Status': 'contacted',\n    'Updated At': new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2050, 200],
+      "id": "f1b2c3d4-0013-4000-8000-000000000001",
+      "name": "Build Follow-up Stage Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list",
+          "__rl": true
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["Id"],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [2300, 200],
+      "id": "f1b2c3d4-0014-4000-8000-000000000001",
+      "name": "Update Follow-up Stage",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Events",
+          "mode": "list",
+          "__rl": true
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead Id": "={{ $json.leadId }}",
+            "Event": "FollowUpScheduled",
+            "Timestamp": "={{ new Date().toISOString() }}",
+            "Data": "={{ JSON.stringify({ reason: $('Prepare Outreach').first().json.reason }) }}"
+          },
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2300,
+        0
+      ],
+      "id": "f1b2c3d4-0010-4000-8000-000000000001",
+      "name": "Store Event",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Hourly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Load All Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load All Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load All Leads": {
+      "main": [
+        [
+          {
+            "node": "Filter Active Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Active Leads": {
+      "main": [
+        [
+          {
+            "node": "Follow-up Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up Rules": {
+      "main": [
+        [
+          {
+            "node": "Summarize Actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Actions": {
+      "main": [
+        [
+          {
+            "node": "Split Follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Prepare Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Outreach": {
+      "main": [
+        [
+          {
+            "node": "Trigger Reply Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Reply Engine": {
+      "main": [
+        [
+          {
+            "node": "Log Follow-up",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Follow-up Stage Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Store Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Follow-up Stage Update": {
+      "main": [
+        [
+          {
+            "node": "Update Follow-up Stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 2,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

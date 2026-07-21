@@ -1,0 +1,499 @@
+{
+  "name": "02A - CRM & Lead Management",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-action",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b1b2c3d4-0001-4000-8000-000000000001",
+      "name": "CRM Webhook",
+      "webhookId": "crm-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst action = body.action;\nconst leadId = body.leadId;\nconst data = body.data || {};\n\nif (!action) {\n  return { json: { error: 'action is required' } };\n}\n\nconst validActions = ['getLead', 'updateLead', 'scoreLead', 'updateStage', 'getLeadsByStage', 'getLeadsByStatus', 'searchLeads', 'getLeadStats'];\nif (!validActions.includes(action)) {\n  return { json: { error: 'Invalid action: ' + action } };\n}\n\nreturn {\n  json: {\n    action,\n    leadId: leadId || null,\n    data\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "id": "b1b2c3d4-0002-4000-8000-000000000001",
+      "name": "Parse Action"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\nfor (const item of items) {\n  if (item.json.action === 'getLead' || item.json.action === 'scoreLead' || item.json.action === 'updateLead' || item.json.action === 'updateStage') {\n    results.push(item);\n  }\n}\nreturn results.length > 0 ? results : [{ json: { skip: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        -200
+      ],
+      "id": "b1b2c3d4-0003-4000-8000-000000000001",
+      "name": "Route Single Lead"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\nfor (const item of items) {\n  if (item.json.action === 'getLeadsByStage' || item.json.action === 'getLeadsByStatus' || item.json.action === 'searchLeads' || item.json.action === 'getLeadStats') {\n    results.push(item);\n  }\n}\nreturn results.length > 0 ? results : [{ json: { skip: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        200
+      ],
+      "id": "b1b2c3d4-0004-4000-8000-000000000001",
+      "name": "Route Bulk Query"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data;\nlet filters = [];\n\nif (data.stage) {\n  filters.push({ lookupColumn: 'Current Stage', lookupValue: data.stage });\n}\nif (data.status) {\n  filters.push({ lookupColumn: 'Status', lookupValue: data.status });\n}\nif (data.leadId) {\n  filters.push({ lookupColumn: 'Id', lookupValue: data.leadId });\n}\nif (data.phone) {\n  filters.push({ lookupColumn: 'Phone', lookupValue: data.phone });\n}\n\nreturn {\n  json: {\n    filters,\n    searchQuery: data.searchQuery || null,\n    action: $input.first().json.action\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -200
+      ],
+      "id": "b1b2c3d4-0005-4000-8000-000000000001",
+      "name": "Build Filter"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list"
+        },
+        "filtersUI": {
+          "values": "={{ $json.filters.length > 0 ? [$json.filters[0]] : [] }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1050,
+        -200
+      ],
+      "id": "b1b2c3d4-0006-4000-8000-000000000001",
+      "name": "Fetch Lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nconst website = (lead.Website || '').trim();\nlet websiteScore = 0;\n\nif (website && website !== 'null' && website !== 'undefined') {\n  websiteScore = 30;\n} else {\n  websiteScore = 80;\n}\n\nconst instagram = (lead.Instagram || '').trim();\nconst facebook = (lead.Facebook || '').trim();\nlet digitalScore = 0;\nif (!instagram && !facebook) digitalScore += 40;\nelse if (!instagram || !facebook) digitalScore += 20;\n\nconst rating = parseFloat(lead.Rating) || 0;\nconst reviews = parseInt(lead.Reviews) || 0;\nlet reputationScore = 0;\nif (rating >= 4.5) reputationScore = 30;\nelse if (rating >= 4.0) reputationScore = 20;\nelse if (rating >= 3.5) reputationScore = 10;\n\nlet reviewScore = 0;\nif (reviews >= 100) reviewScore = 20;\nelse if (reviews >= 50) reviewScore = 15;\nelse if (reviews >= 10) reviewScore = 10;\n\nconst leadScore = Math.min(100, websiteScore + digitalScore + reputationScore + reviewScore);\n\nlet stage = 'cold';\nif (leadScore >= 70) stage = 'warm';\nelse if (leadScore >= 50) stage = 'qualified';\n\nreturn {\n  json: {\n    ...lead,\n    'Website Score': websiteScore,\n    'Digital Score': digitalScore,\n    'Lead Score': leadScore,\n    'Current Stage': stage,\n    'Updated At': new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        -200
+      ],
+      "id": "b1b2c3d4-0007-4000-8000-000000000001",
+      "name": "Calculate Lead Score"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1550,
+        -200
+      ],
+      "id": "b1b2c3d4-0008-4000-8000-000000000001",
+      "name": "Update Lead in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nreturn {\n  json: {\n    success: true,\n    action: 'scoreLead',\n    leadId: lead.Id,\n    websiteScore: lead['Website Score'],\n    digitalScore: lead['Digital Score'],\n    leadScore: lead['Lead Score'],\n    stage: lead['Current Stage']\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        -200
+      ],
+      "id": "b1b2c3d4-0009-4000-8000-000000000001",
+      "name": "Return Score Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data;\nconst updateFields = data.fields || {};\nconst now = new Date().toISOString();\n\nreturn {\n  json: {\n    Id: data.leadId,\n    ...updateFields,\n    'Updated At': now\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "b1b2c3d4-0010-4000-8000-000000000001",
+      "name": "Build Update Payload"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1050,
+        0
+      ],
+      "id": "b1b2c3d4-0011-4000-8000-000000000001",
+      "name": "Update Lead Fields",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    success: true,\n    action: 'updateLead',\n    leadId: $json.Id,\n    message: 'Lead updated'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "id": "b1b2c3d4-0012-4000-8000-000000000001",
+      "name": "Return Update Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data;\nreturn {\n  json: {\n    Id: data.leadId,\n    'Current Stage': data.stage,\n    'Status': data.status || undefined,\n    'Updated At': new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        400
+      ],
+      "id": "b1b2c3d4-0013-4000-8000-000000000001",
+      "name": "Build Stage Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1050,
+        400
+      ],
+      "id": "b1b2c3d4-0014-4000-8000-000000000001",
+      "name": "Update Stage",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    success: true,\n    action: 'updateStage',\n    leadId: $json.Id,\n    stage: $json['Current Stage'],\n    message: 'Stage updated'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        400
+      ],
+      "id": "b1b2c3d4-0015-4000-8000-000000000001",
+      "name": "Return Stage Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const allLeads = $input.all();\nconst leads = allLeads.map(i => i.json);\nconst action = $input.first().json.action;\n\nif (action === 'getLeadStats') {\n  const stats = {\n    total: leads.length,\n    byStage: {},\n    byStatus: {},\n    avgScore: 0\n  };\n  let totalScore = 0;\n  for (const l of leads) {\n    const stage = l['Current Stage'] || 'unknown';\n    const status = l['Status'] || 'unknown';\n    stats.byStage[stage] = (stats.byStage[stage] || 0) + 1;\n    stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;\n    totalScore += parseFloat(l['Lead Score']) || 0;\n  }\n  stats.avgScore = leads.length > 0 ? Math.round(totalScore / leads.length) : 0;\n  return { json: { success: true, action: 'getLeadStats', data: stats } };\n}\n\nreturn {\n  json: {\n    success: true,\n    action,\n    count: leads.length,\n    leads: leads.map(l => ({\n      id: l.Id,\n      businessName: l['Business Name'],\n      phone: l.Phone,\n      city: l.City,\n      category: l.Category,\n      stage: l['Current Stage'],\n      status: l.Status,\n      score: l['Lead Score']\n    }))\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        200
+      ],
+      "id": "b1b2c3d4-0016-4000-8000-000000000001",
+      "name": "Format Bulk Results"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nif (!leads || leads.length === 0) {\n  return { json: { success: true, action: $json.action, count: 0, leads: [] } };\n}\nreturn leads.map(l => ({ json: l.json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1050,
+        -100
+      ],
+      "id": "b1b2c3d4-0017-4000-8000-000000000001",
+      "name": "Flatten Results"
+    }
+  ],
+  "connections": {
+    "CRM Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Action": {
+      "main": [
+        [
+          {
+            "node": "Route Single Lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route Bulk Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Single Lead": {
+      "main": [
+        [
+          {
+            "node": "Build Filter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Update Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Stage Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Bulk Query": {
+      "main": [
+        [
+          {
+            "node": "Build Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Filter": {
+      "main": [
+        [
+          {
+            "node": "Fetch Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Lead": {
+      "main": [
+        [
+          {
+            "node": "Flatten Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten Results": {
+      "main": [
+        [
+          {
+            "node": "Calculate Lead Score",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Bulk Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Lead Score": {
+      "main": [
+        [
+          {
+            "node": "Update Lead in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Lead in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Return Score Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Update Payload": {
+      "main": [
+        [
+          {
+            "node": "Update Lead Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Lead Fields": {
+      "main": [
+        [
+          {
+            "node": "Return Update Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Stage Update": {
+      "main": [
+        [
+          {
+            "node": "Update Stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Stage": {
+      "main": [
+        [
+          {
+            "node": "Return Stage Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "name": "08 - Admin Tools",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "admin-tools",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "h1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Admin Webhook",
+      "webhookId": "admin-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst action = body.action;\n\nconst validActions = ['retryFailed', 'deduplicate', 'repairCRM', 'getDeadLetters', 'getStats', 'cleanupSpam', 'bulkUpdate'];\n\nif (!action || !validActions.includes(action)) {\n  return { json: { error: 'Invalid action. Valid: ' + validActions.join(', ') } };\n}\n\nreturn {\n  json: {\n    action,\n    data: body.data || {},\n    params: body.params || {}\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "id": "h1b2c3d4-0002-4000-8000-000000000001",
+      "name": "Parse Admin Action"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list",
+          "__rl": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        550,
+        -150
+      ],
+      "id": "h1b2c3d4-0003-4000-8000-000000000001",
+      "name": "Load All Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst seen = {};\nconst duplicates = [];\nconst unique = [];\n\nfor (const item of leads) {\n  const l = item.json;\n  const key = (l.Phone || '').replace(/[^\\d]/g, '');\n  \n  if (!key) {\n    unique.push(item);\n    continue;\n  }\n  \n  if (seen[key]) {\n    duplicates.push({\n      json: {\n        duplicateId: l.Id,\n        keepId: seen[key],\n        phone: key,\n        businessName: l['Business Name']\n      }\n    });\n  } else {\n    seen[key] = l.Id;\n    unique.push(item);\n  }\n}\n\nreturn [{\n  json: {\n    totalLeads: leads.length,\n    uniqueLeads: unique.length,\n    duplicateCount: duplicates.length,\n    duplicates: duplicates.map(d => d.json)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -150
+      ],
+      "id": "h1b2c3d4-0004-4000-8000-000000000001",
+      "name": "Find Duplicates"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nreturn [{\n  json: {\n    success: true,\n    action: 'deduplicate',\n    totalLeads: data.totalLeads,\n    uniqueLeads: data.uniqueLeads,\n    duplicateCount: data.duplicateCount,\n    message: `Found ${data.duplicateCount} duplicates. Manual review required.`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1050,
+        -150
+      ],
+      "id": "h1b2c3d4-0005-4000-8000-000000000001",
+      "name": "Return Duplicates"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst issues = [];\n\nfor (const item of leads) {\n  const l = item.json;\n  const problems = [];\n  \n  if (!l.Id) problems.push('missing_id');\n  if (!l['Business Name']) problems.push('missing_name');\n  if (!l.Phone) problems.push('missing_phone');\n  if (l.Phone && l.Phone.length < 7) problems.push('short_phone');\n  if (!l['Current Stage']) problems.push('missing_stage');\n  if (!l.Status) problems.push('missing_status');\n  if (l.Website && !l.Website.startsWith('http') && l.Website !== '' && l.Website !== 'null') problems.push('invalid_website');\n  \n  if (problems.length > 0) {\n    issues.push({\n      json: {\n        id: l.Id,\n        businessName: l['Business Name'],\n        phone: l.Phone,\n        issues: problems\n      }\n    });\n  }\n}\n\nreturn [{\n  json: {\n    success: true,\n    action: 'repairCRM',\n    totalLeads: leads.length,\n    issuesFound: issues.length,\n    issues: issues.map(i => i.json)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        100
+      ],
+      "id": "h1b2c3d4-0006-4000-8000-000000000001",
+      "name": "Audit CRM"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst now = new Date();\nconst staleThreshold = 7 * 24 * 60 * 60 * 1000;\nconst deadLeads = [];\n\nfor (const item of leads) {\n  const l = item.json;\n  const updatedAt = l['Updated At'] || l['Created At'];\n  if (!updatedAt) continue;\n  \n  const lastUpdate = new Date(updatedAt);\n  const age = now - lastUpdate;\n  \n  if (age > staleThreshold && (l.Status === 'new' || l.Status === 'contacted')) {\n    deadLeads.push({\n      json: {\n        id: l.Id,\n        businessName: l['Business Name'],\n        phone: l.Phone,\n        stage: l['Current Stage'],\n        status: l.Status,\n        lastUpdated: updatedAt,\n        daysSinceUpdate: Math.round(age / (1000 * 60 * 60 * 24))\n      }\n    });\n  }\n}\n\nreturn [{\n  json: {\n    success: true,\n    action: 'getDeadLetters',\n    count: deadLeads.length,\n    leads: deadLeads.map(d => d.json)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        100
+      ],
+      "id": "h1b2c3d4-0007-4000-8000-000000000001",
+      "name": "Find Dead Letters"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst now = new Date();\nconst today = now.toISOString().split('T')[0];\n\nconst stats = {\n  totalLeads: leads.length,\n  byStage: {},\n  byStatus: {},\n  avgScore: 0,\n  newThisWeek: 0,\n  activeConversations: 0\n};\n\nlet totalScore = 0;\nlet count = 0;\nconst weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nfor (const item of leads) {\n  const l = item.json;\n  const stage = l['Current Stage'] || 'unknown';\n  const status = l.Status || 'unknown';\n\n  stats.byStage[stage] = (stats.byStage[stage] || 0) + 1;\n  stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;\n\n  const score = parseFloat(l['Lead Score']) || 0;\n  totalScore += score;\n  count++;\n\n  if (l['Created At']) {\n    const created = new Date(l['Created At']);\n    if (created >= weekAgo) stats.newThisWeek++;\n  }\n\n  if (stage !== 'intake' && status !== 'closed' && status !== 'lost') {\n    stats.activeConversations++;\n  }\n}\n\nif (count > 0) stats.avgScore = Math.round(totalScore / count);\n\nreturn [{\n  json: {\n    success: true,\n    action: 'getStats',\n    data: stats\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        350
+      ],
+      "id": "h1b2c3d4-0008-4000-8000-000000000001",
+      "name": "Calculate Stats"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst params = $('Parse Admin Action').first().json.params;\nconst updateFields = params.fields || {};\nconst filterStage = params.filterStage || null;\n\nlet updated = 0;\nlet skipped = 0;\n\nfor (const item of leads) {\n  const l = item.json;\n  if (filterStage && l['Current Stage'] !== filterStage) {\n    skipped++;\n    continue;\n  }\n  updated++;\n}\n\nreturn [{\n  json: {\n    success: true,\n    action: 'bulkUpdate',\n    matched: updated,\n    skipped,\n    message: `Matched ${updated} leads for bulk update. Fields: ${JSON.stringify(updateFields)}`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        350
+      ],
+      "id": "h1b2c3d4-0009-4000-8000-000000000001",
+      "name": "Bulk Update Preview"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all();\nconst params = $('Parse Admin Action').first().json.params;\nconst spamKeywords = ['spam', 'test', 'fake', 'xxx'];\nconst spamLeads = [];\n\nfor (const item of leads) {\n  const l = item.json;\n  const name = (l['Business Name'] || '').toLowerCase();\n  const phone = (l.Phone || '');\n  \n  let isSpam = false;\n  if (spamKeywords.some(kw => name.includes(kw))) isSpam = true;\n  if (phone.length < 5) isSpam = true;\n  if (name.length < 2) isSpam = true;\n  \n  if (isSpam) {\n    spamLeads.push({\n      json: {\n        id: l.Id,\n        businessName: l['Business Name'],\n        phone: l.Phone,\n        reason: 'auto-detected spam'\n      }\n    });\n  }\n}\n\nreturn [{\n  json: {\n    success: true,\n    action: 'cleanupSpam',\n    spamDetected: spamLeads.length,\n    leads: spamLeads.map(s => s.json)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        550
+      ],
+      "id": "h1b2c3d4-0011-4000-8000-000000000001",
+      "name": "Detect Spam"
+    }
+  ],
+  "connections": {
+    "Admin Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Admin Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Admin Action": {
+      "main": [
+        [
+          {
+            "node": "Load All Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load All Leads": {
+      "main": [
+        [
+          {
+            "node": "Find Duplicates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Audit CRM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Calculate Stats",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Detect Spam",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Dead Letters",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Bulk Update Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Return Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit CRM": {
+      "main": [
+        []
+      ]
+    },
+    "Calculate Stats": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

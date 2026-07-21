@@ -1,0 +1,487 @@
+{
+  "name": "02B - Conversation Intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "conversation-intelligence",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c1b2c3d4-0001-4000-8000-000000000001",
+      "name": "CI Webhook",
+      "webhookId": "ci-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst action = body.action;\nconst leadId = body.leadId;\nconst data = body.data || {};\n\nif (!action || !leadId) {\n  return { json: { error: 'action and leadId are required' } };\n}\n\nreturn {\n  json: { action, leadId, data }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "id": "c1b2c3d4-0002-4000-8000-000000000001",
+      "name": "Parse CI Action"
+    },
+    {
+      "parameters": {
+        "jsCode": "const action = $input.first().json.action;\nconst actions = ['storeMessage', 'getConversation', 'updateMemory', 'getMemory', 'getHistory'];\nif (!actions.includes(action)) {\n  return { json: { error: 'Invalid action: ' + action } };\n}\nreturn $input.first();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        0
+      ],
+      "id": "c1b2c3d4-0003-4000-8000-000000000001",
+      "name": "Validate Action"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data;\nconst leadId = $input.first().json.leadId;\nreturn {\n  json: {\n    leadId,\n    direction: data.direction || 'outbound',\n    body: data.body || '',\n    timestamp: data.timestamp || new Date().toISOString(),\n    channel: data.channel || 'whatsapp',\n    messageId: data.messageId || 'msg_' + Date.now()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -200
+      ],
+      "id": "c1b2c3d4-0004-4000-8000-000000000001",
+      "name": "Build Message Record"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id"
+        },
+        "sheetName": {
+          "value": "Messages",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1050,
+        -200
+      ],
+      "id": "c1b2c3d4-0005-4000-8000-000000000001",
+      "name": "Store Message",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    success: true,\n    action: 'storeMessage',\n    messageId: $json.messageId,\n    message: 'Message stored'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        -200
+      ],
+      "id": "c1b2c3d4-0006-4000-8000-000000000001",
+      "name": "Return Store Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leadId = $input.first().json.leadId;\nreturn {\n  json: {\n    filterColumn: 'Lead Id',\n    filterValue: leadId\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "c1b2c3d4-0007-4000-8000-000000000001",
+      "name": "Build Conversation Filter"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id"
+        },
+        "sheetName": {
+          "value": "Conversations",
+          "mode": "list"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Lead Id",
+              "lookupValue": "={{ $json.filterValue }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1050,
+        0
+      ],
+      "id": "c1b2c3d4-0008-4000-8000-000000000001",
+      "name": "Get Conversation",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const action = $input.first().json.action;\nconst leadId = $input.first().json.leadId;\nconst data = $input.first().json.data;\n\nconst existing = $input.first().json;\nconst summary = data.summary || existing['Summary'] || '';\nconst facts = data.facts || existing['Facts'] || '';\nconst promises = data.promises || existing['Promises'] || '';\nconst objections = data.objections || existing['Objections'] || '';\nconst mood = data.mood || existing['Mood'] || 'neutral';\nconst intent = data.intent || existing['Intent'] || '';\nconst state = data.state || existing['State'] || 'new';\nconst nextAction = data.nextAction || existing['Next Action'] || '';\n\nreturn {\n  json: {\n    'Lead Id': leadId,\n    Summary: summary,\n    Facts: facts,\n    Promises: promises,\n    Objections: objections,\n    Mood: mood,\n    Intent: intent,\n    State: state,\n    'Next Action': nextAction,\n    'Last Contact': data.timestamp || new Date().toISOString(),\n    'Updated At': new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "id": "c1b2c3d4-0009-4000-8000-000000000001",
+      "name": "Build Memory Update"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id"
+        },
+        "sheetName": {
+          "value": "Conversations",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Lead Id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1550,
+        0
+      ],
+      "id": "c1b2c3d4-0010-4000-8000-000000000001",
+      "name": "Update Conversation Memory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    success: true,\n    action: 'updateMemory',\n    leadId: $json['Lead Id'],\n    state: $json.State,\n    mood: $json.Mood,\n    message: 'Memory updated'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        0
+      ],
+      "id": "c1b2c3d4-0011-4000-8000-000000000001",
+      "name": "Return Memory Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leadId = $input.first().json.leadId;\nreturn {\n  json: {\n    leadId,\n    filterValue: leadId\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        300
+      ],
+      "id": "c1b2c3d4-0012-4000-8000-000000000001",
+      "name": "Build History Filter"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id"
+        },
+        "sheetName": {
+          "value": "Messages",
+          "mode": "list"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Lead Id",
+              "lookupValue": "={{ $json.filterValue }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1050,
+        300
+      ],
+      "id": "c1b2c3d4-0013-4000-8000-000000000001",
+      "name": "Get Message History",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const messages = $input.all();\nconst sorted = messages.sort((a, b) => {\n  const tsA = a.json.Timestamp || '';\n  const tsB = b.json.Timestamp || '';\n  return tsA.localeCompare(tsB);\n});\n\nconst formatted = sorted.map(m => {\n  const role = m.json.Direction === 'inbound' ? 'Lead' : 'Agent';\n  return `${role}: ${m.json.Body}`;\n}).join('\\n');\n\nreturn {\n  json: {\n    success: true,\n    action: 'getHistory',\n    count: sorted.length,\n    history: formatted\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        300
+      ],
+      "id": "c1b2c3d4-0014-4000-8000-000000000001",
+      "name": "Format History"
+    },
+    {
+      "parameters": {
+        "jsCode": "const action = $input.first().json.action;\nconst leadId = $input.first().json.leadId;\nconst data = $input.first().json.data;\n\nreturn {\n  json: {\n    'Lead Id': leadId,\n    'Summary': data.summary || '',\n    'Facts': data.facts || '',\n    'Promises': data.promises || '',\n    'Objections': data.objections || '',\n    'Mood': data.mood || 'neutral',\n    'Intent': data.intent || '',\n    'State': data.state || 'new',\n    'Next Action': data.nextAction || '',\n    'Last Contact': data.timestamp || new Date().toISOString(),\n    'Updated At': new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        600
+      ],
+      "id": "c1b2c3d4-0015-4000-8000-000000000001",
+      "name": "Build New Conversation"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M",
+          "mode": "id"
+        },
+        "sheetName": {
+          "value": "Conversations",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1050,
+        600
+      ],
+      "id": "c1b2c3d4-0016-4000-8000-000000000001",
+      "name": "Create Conversation",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    success: true,\n    action: 'getConversation',\n    leadId: $json['Lead Id'],\n    state: $json.State,\n    mood: $json.Mood,\n    summary: $json.Summary\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        600
+      ],
+      "id": "c1b2c3d4-0017-4000-8000-000000000001",
+      "name": "Return Conversation"
+    }
+  ],
+  "connections": {
+    "CI Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse CI Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse CI Action": {
+      "main": [
+        [
+          {
+            "node": "Validate Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Action": {
+      "main": [
+        [
+          {
+            "node": "Build Message Record",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Conversation Filter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build History Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Message Record": {
+      "main": [
+        [
+          {
+            "node": "Store Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Message": {
+      "main": [
+        [
+          {
+            "node": "Return Store Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Conversation Filter": {
+      "main": [
+        [
+          {
+            "node": "Get Conversation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Conversation": {
+      "main": [
+        [
+          {
+            "node": "Build Memory Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Memory Update": {
+      "main": [
+        [
+          {
+            "node": "Update Conversation Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Conversation Memory": {
+      "main": [
+        [
+          {
+            "node": "Return Memory Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build History Filter": {
+      "main": [
+        [
+          {
+            "node": "Get Message History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Message History": {
+      "main": [
+        [
+          {
+            "node": "Format History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

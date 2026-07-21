@@ -1,0 +1,256 @@
+{
+  "name": "09 - Send Approved Replies",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "man-trigger-001",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list",
+          "__rl": true
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Draft Status",
+              "lookupValue": "approved"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [250, 0],
+      "id": "gs-read-001",
+      "name": "Read Approved Drafts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nif (!rows || rows.length === 0) {\n  return { json: { message: 'No approved drafts found', count: 0 } };\n}\n\nconst items = [];\nfor (const row of rows) {\n  const r = row.json;\n  const phone = String(r.Phone || '').replace(/\\D/g, '');\n  const draftReply = r['Draft Reply'] || '';\n  const leadId = r.Id || '';\n  const businessName = r['Business Name'] || '';\n\n  if (!phone || !draftReply || !leadId) continue;\n\n  items.push({\n    json: {\n      leadId,\n      businessName,\n      phone,\n      message: draftReply\n    }\n  });\n}\n\nif (items.length === 0) {\n  return { json: { message: 'No valid drafts to send', count: 0 } };\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 0],
+      "id": "code-parse-001",
+      "name": "Parse Approved Drafts"
+    },
+    {
+      "parameters": {
+        "url": "https://api.ultramsg.com/instance185436/messages/chat",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "f673os74op9rm2of"
+            },
+            {
+              "name": "to",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "name": "body",
+              "value": "={{ $json.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [750, 0],
+      "id": "http-send-001",
+      "name": "Send Reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $('Parse Approved Drafts').first().json;\nconst now = new Date().toISOString();\n\nreturn {\n  json: {\n    'Lead Id': data.leadId,\n    'Business Name': data.businessName,\n    'Phone': data.phone,\n    'Message': data.message,\n    'Direction': 'outbound',\n    'Channel': 'whatsapp',\n    'Status': 'sent',\n    'Timestamp': now,\n    'Message Id': 'msg_' + Date.now()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 0],
+      "id": "code-format-001",
+      "name": "Format Message"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Messages",
+          "mode": "list",
+          "__rl": true
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1250, 0],
+      "id": "gs-log-001",
+      "name": "Log Outbound",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const leadId = $('Parse Approved Drafts').first().json.leadId;\nconst now = new Date().toISOString();\n\nreturn {\n  json: {\n    Id: leadId,\n    'Draft Status': 'sent',\n    'Updated At': now\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1500, 0],
+      "id": "code-stage-001",
+      "name": "Build Status Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list",
+          "__rl": true
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1750, 0],
+      "id": "gs-update-001",
+      "name": "Update Draft Status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Approved Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Approved Drafts": {
+      "main": [
+        [
+          {
+            "node": "Parse Approved Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Approved Drafts": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply": {
+      "main": [
+        [
+          {
+            "node": "Format Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Message": {
+      "main": [
+        [
+          {
+            "node": "Log Outbound",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Outbound": {
+      "main": [
+        [
+          {
+            "node": "Build Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Status Update": {
+      "main": [
+        [
+          {
+            "node": "Update Draft Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

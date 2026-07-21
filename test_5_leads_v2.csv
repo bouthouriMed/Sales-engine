@@ -1,0 +1,6 @@
+Id,Business Name,Owner Name,Phone,City,Category,Website,Instagram,Facebook,Google Maps,Rating,Reviews,Status,Current Stage,Source,Created At
+a33c02d9,St Pierre,,34938111090,Sitges,Bakery,,,,https://www.google.com/maps/search/?api=1&query=St%20Pierre&query_place_id=ChIJ0VnHylWBoxIRCTHxw9x_5yo,4.5,373,new,intake,csv_v2,2026-07-21T20:04:48.844051
+c018d4f3,Mini Market,,,Sitges,Grocery store,,,,https://www.google.com/maps/search/?api=1&query=Mini%20Market&query_place_id=ChIJz1-p0IqBoxIRR3gjE2sxWjo,4.1,47,new,intake,csv_v2,2026-07-21T20:04:48.844051
+d88454ce,Cafè Berlín Kurt,,34692352344,Sitges,Espresso bar,,,,https://www.google.com/maps/search/?api=1&query=Caf%C3%A8%20Berl%C3%ADn%20Kurt&query_place_id=ChIJT4Mk8DeAoxIRxkk85rwS1KY,4,414,new,intake,csv_v2,2026-07-21T20:04:48.844051
+ebede5ba,El fornet,,,Sitges,Cafe,,,,https://www.google.com/maps/search/?api=1&query=El%20fornet&query_place_id=ChIJwysSF0aAoxIRF2_xDlem6wE,4.2,236,new,intake,csv_v2,2026-07-21T20:04:48.844051
+d1ac8a2b,Cafeteria Central,,,Sitges,Coffee shop,,,,https://www.google.com/maps/search/?api=1&query=Cafeteria%20Central&query_place_id=ChIJZXb4AwCBoxIRrfc9liFQbug,5,1,new,intake,csv_v2,2026-07-21T20:04:48.844051

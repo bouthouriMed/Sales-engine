@@ -1,0 +1,3603 @@
+{
+  "id": "GIeujyPENfoEPtUz",
+  "name": "04 - Reply Engine",
+  "active": true,
+  "isArchived": false,
+  "versionId": "a8aafc2d-d3b9-4f69-b121-bfc335e5b65a",
+  "activeVersionId": "a8aafc2d-d3b9-4f69-b121-bfc335e5b65a",
+  "triggerCount": 2,
+  "createdAt": "2026-07-20T13:35:40.799Z",
+  "updatedAt": "2026-07-21T19:33:35.932Z",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "connections": {
+    "Reply Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Incoming",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parse Follow-up Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Follow-up Request": {
+      "main": [
+        [
+          {
+            "node": "Follow-up Lookup Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up Lookup Lead": {
+      "main": [
+        [
+          {
+            "node": "Follow-up Prepare Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up Prepare Data": {
+      "main": [
+        [
+          {
+            "node": "Follow-up State Machine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up State Machine": {
+      "main": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Incoming": {
+      "main": [
+        [
+          {
+            "node": "Extract Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Phone": {
+      "main": [
+        [
+          {
+            "node": "Is filtered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Lead": {
+      "main": [
+        [
+          {
+            "node": "Check Known Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Known Lead": {
+      "main": [
+        [
+          {
+            "node": "Log Inbound",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Chat History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Chat History": {
+      "main": [
+        [
+          {
+            "node": "Format History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emotion Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Analysis": {
+      "main": [
+        [
+          {
+            "node": "State Machine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State Machine": {
+      "main": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Strategy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Strategy": {
+      "main": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planner Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Plan": {
+      "main": [
+        [
+          {
+            "node": "Writer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer Agent": {
+      "main": [
+        [
+          {
+            "node": "Reviewer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Review": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply": {
+      "main": [
+        [
+          {
+            "node": "Format Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Message": {
+      "main": [
+        [
+          {
+            "node": "Log Outbound",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Outbound": {
+      "main": [
+        [
+          {
+            "node": "Build Memory Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Stage Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Memory Update": {
+      "main": [
+        [
+          {
+            "node": "Update Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Stage Update": {
+      "main": [
+        [
+          {
+            "node": "Update Lead Stage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Memory": {
+      "main": [
+        [
+          {
+            "node": "Return Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Lead Stage": {
+      "main": [
+        [
+          {
+            "node": "Return Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Intent": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Intent Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Emotion": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Emotion Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Strategy": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Planner": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Planner Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Writer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Writer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Reviewer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reviewer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Inbound": {
+      "main": [
+        [
+          {
+            "node": "Read Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Memory": {
+      "main": [
+        [
+          {
+            "node": "Merge Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Memory": {
+      "main": [
+        [
+          {
+            "node": "Intent Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Emotion Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is filtered": {
+      "main": [
+        [
+          {
+            "node": "Unknown Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lookup Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reply-engine",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2768,
+        2096
+      ],
+      "id": "c57b17b3-18af-4e98-9feb-c9f99c1353fa",
+      "name": "Reply Webhook",
+      "webhookId": "reply-webhook",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "follow-up",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2176,
+        2640
+      ],
+      "id": "8bbb6864-5bbb-4ced-a815-7dd5ae9ba620",
+      "name": "Follow-up Trigger",
+      "webhookId": "follow-up"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst leadId = body.leadId || '';\nconst reason = body.reason || 'scheduled_follow_up';\n\nif (!leadId) {\n  return { json: { error: 'No leadId provided' } };\n}\n\nreturn {\n  json: { leadId, reason }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1904,
+        2768
+      ],
+      "id": "1b1eff0f-f79f-42ae-a93d-f8e5c9224b65",
+      "name": "Parse Follow-up Request"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list",
+          "__rl": true
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Id",
+              "lookupValue": "={{ $json.leadId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1664,
+        2768
+      ],
+      "id": "7be11d55-99a8-41e8-8f0a-63aa2714093a",
+      "name": "Follow-up Lookup Lead"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nconst fuRequest = $('Parse Follow-up Request').first().json;\n\nif (!lead || !lead.Id) {\n  return { json: { error: 'Lead not found', leadId: fuRequest.leadId } };\n}\n\nconst rawPhone = lead.Phone || lead.phone || '';\nconst phone = String(rawPhone).replace(/\\D/g, '');\n\nreturn {\n  json: {\n    isKnown: true,\n    leadId: lead.Id,\n    businessName: lead['Business Name'] || '',\n    ownerName: lead['Owner Name'] || '',\n    phone: phone,\n    city: lead.City || '',\n    category: lead.Category || '',\n    stage: lead['Current Stage'] || 'nurturing',\n    status: lead.Status || 'contacted',\n    score: lead['Lead Score'] || 0,\n    incomingMessage: fuRequest.reason,\n    isFollowUp: true,\n    followUpReason: fuRequest.reason,\n    intent: { intent: 'follow_up', confidence: 1.0, reason: fuRequest.reason },\n    emotion: { emotion: 'neutral', confidence: 0.5 }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1408,
+        2768
+      ],
+      "id": "db529702-02f7-4629-a638-3b93ceec089f",
+      "name": "Follow-up Prepare Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst intent = data.intent.intent;\nconst emotion = data.emotion.emotion;\nconst stage = data.stage;\n\nconst stateMap = {\n  'reject': 'rejected',\n  'complaint': 'escalate',\n  'buying_signal': 'hot',\n  'scheduling': 'scheduling',\n  'greeting': stage,\n  'question': stage,\n  'objection': 'objection_handled',\n  'info_request': 'info_sent',\n  'thank_you': 'nurturing',\n  'follow_up': 'follow_up_sent',\n  'other': stage\n};\n\nconst newState = stateMap[intent] || stage;\n\nlet goal = 'continue_conversation';\nif (intent === 'follow_up') goal = 're_engage';\nelse if (intent === 'reject') goal = 'graceful_exit';\nelse if (intent === 'buying_signal') goal = 'close';\nelse if (intent === 'objection') goal = 'overcome_objection';\nelse if (intent === 'scheduling') goal = 'confirm_schedule';\nelse if (intent === 'question') goal = 'answer_and_engage';\nelse if (intent === 'complaint') goal = 'deescalate';\n\nreturn {\n  json: {\n    ...data,\n    newState,\n    goal,\n    nextAction: 'send_reply'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1152,
+        2768
+      ],
+      "id": "c53c3524-078f-4f91-a5cf-591ec5196ed8",
+      "name": "Follow-up State Machine"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst data = body.data || body;\n\nconst from = data.from || data.sender || '';\nconst fromMe = data.fromMe || data.from_me || false;\nconst msgType = data.type || data.messageType || 'chat';\nconst msgBody = data.body || data.message || data.text || '';\nconst chatId = data.chatId || data.chat_id || from;\n\n// Skip groups and non-chat messages\nif (from.includes('@g.us')) return { json: { filtered: true, reason: 'group' } };\nif (msgType !== 'chat') return { json: { filtered: true, reason: 'not_chat' } };\n\nreturn {\n  json: { from, fromMe, msgType, msgBody, chatId, raw: data }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2512,
+        2096
+      ],
+      "id": "fdf4e32b-a41a-4243-93f5-84c1cb8277a6",
+      "name": "Parse Incoming"
+    },
+    {
+      "parameters": {
+        "jsCode": "// If filtered, pass through silently\nif ($input.first().json.filtered) {\n  return { json: { filtered: true, reason: $input.first().json.reason } };\n}\n\nconst from = $input.first().json.from;\nconst raw = from.split('@')[0];\nconst cleaned = raw.replace(/[^\\d]/g, '');\nreturn {\n  json: {\n    phone: cleaned,\n    chatId: from,\n    msgBody: $input.first().json.msgBody\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2016,
+        2096
+      ],
+      "id": "093ec607-2697-4970-b376-6623f130f306",
+      "name": "Extract Phone"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 983710403,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone",
+              "lookupValue": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1536,
+        2112
+      ],
+      "id": "7f4b4b3f-8b5c-4725-b093-f68313ec6204",
+      "name": "Lookup Lead"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nif (!lead || !lead.Id) {\n  return { json: { isKnown: false, phone: $('Extract Phone').first().json.phone } };\n}\nreturn {\n  json: {\n    isKnown: true,\n    leadId: lead.Id,\n    businessName: lead['Business Name'],\n    ownerName: lead['Owner Name'] || '',\n    phone: lead.Phone,\n    city: lead.City,\n    category: lead.Category,\n    stage: lead['Current Stage'],\n    status: lead.Status,\n    score: lead['Lead Score'],\n    incomingMessage: $('Extract Phone').first().json.msgBody\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1312,
+        2112
+      ],
+      "id": "c6a37d68-ddc6-4bb3-98b5-d576e8605863",
+      "name": "Check Known Lead"
+    },
+    {
+      "parameters": {
+        "url": "https://api.ultramsg.com/instance185436/chats/messages",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "f673os74op9rm2of"
+            },
+            {
+              "name": "chatId",
+              "value": "={{ $node['Extract Phone'].json.chatId }}"
+            },
+            {
+              "name": "limit",
+              "value": "30"
+            },
+            {
+              "name": "sort",
+              "value": "desc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1056,
+        1792
+      ],
+      "id": "3b547b49-a1ec-4990-b4b2-9dd36c3a6535",
+      "name": "Fetch Chat History"
+    },
+    {
+      "parameters": {
+        "jsCode": "const allItems = $input.all();\nif (!allItems || allItems.length === 0) {\n  return { json: { formattedHistory: 'No prior messages.' } };\n}\n\nconst sorted = [...allItems].sort((a, b) => (a.json.timestamp || 0) - (b.json.timestamp || 0));\nconst lines = [];\nfor (const msg of sorted) {\n  const role = msg.json.fromMe ? 'Agent' : 'Lead';\n  const body = (msg.json.body || '').trim();\n  if (!body) continue;\n  lines.push(`${role}: ${body}`);\n}\nreturn {\n  json: { formattedHistory: lines.join('\\n') || 'No prior messages.' }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        1792
+      ],
+      "id": "872d239e-e1b6-496d-8295-9130495eb295",
+      "name": "Format History"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nClassify this incoming WhatsApp message:\n\n\"{{ $json.msgBody }}\"\n\nFrom a lead at {{ $json.businessName }} who is in stage: {{ $json.stage }}\n\nOutput JSON only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an intent detector. Analyze the incoming message and classify it.\n\nOutput a JSON object with:\n- intent: one of [greeting, question, objection, buying_signal, scheduling, reject, complaint, info_request, thank_you, other]\n- confidence: 0.0-1.0\n- reason: brief explanation\n\nOutput ONLY valid JSON."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -560,
+        1792
+      ],
+      "id": "3b861bde-2f75-4337-b68a-68853bdc7249",
+      "name": "Intent Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetect the emotion in this message:\n\n\"{{ $json.msgBody }}\"\n\nOutput JSON only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an emotion detector. Analyze the emotional state of the sender.\n\nOutput a JSON object with:\n- emotion: one of [happy, neutral, curious, busy, excited, angry, frustrated, confused]\n- confidence: 0.0-1.0\n\nOutput ONLY valid JSON."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -560,
+        2000
+      ],
+      "id": "45fb04ab-08b0-4a27-9c3e-ff94857f3bc5",
+      "name": "Emotion Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const intentRaw = $('Intent Agent').first().json.text || '{}';\nconst emotionRaw = $('Emotion Agent').first().json.text || '{}';\n\nlet intent, emotion;\ntry {\n  intent = JSON.parse(intentRaw.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, ''));\n} catch (e) {\n  intent = { intent: 'other', confidence: 0.5, reason: 'parse_error' };\n}\ntry {\n  emotion = JSON.parse(emotionRaw.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, ''));\n} catch (e) {\n  emotion = { emotion: 'neutral', confidence: 0.5 };\n}\n\nconst lead = $('Check Known Lead').first().json;\nreturn {\n  json: {\n    ...lead,\n    intent,\n    emotion\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        1904
+      ],
+      "id": "d859aeb6-857a-4eb9-8645-c9a30a0ed4d1",
+      "name": "Merge Analysis"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst intent = d.intent.intent;\nconst emotion = d.emotion.emotion;\nconst stage = d.stage;\n\nconst stateMap = {\n  'reject': 'rejected',\n  'complaint': 'escalate',\n  'buying_signal': 'hot',\n  'scheduling': 'scheduling',\n  'greeting': stage,\n  'question': stage,\n  'objection': 'objection_handled',\n  'info_request': 'info_sent',\n  'thank_you': 'nurturing',\n  'other': stage\n};\n\nconst newState = stateMap[intent] || stage;\n\nlet goal = 'continue_conversation';\nif (intent === 'reject') goal = 'graceful_exit';\nelse if (intent === 'buying_signal') goal = 'close';\nelse if (intent === 'objection') goal = 'overcome_objection';\nelse if (intent === 'scheduling') goal = 'confirm_schedule';\nelse if (intent === 'question') goal = 'answer_and_engage';\nelse if (intent === 'complaint') goal = 'deescalate';\n\nreturn {\n  json: {\n    ...d,\n    newState,\n    goal,\n    nextAction: intent === 'reject' ? 'send_exit' : 'send_reply'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        1904
+      ],
+      "id": "803b33d2-c92e-4489-94a6-1029b9b306ca",
+      "name": "State Machine"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetermine strategy for this reply:\n\nLead: {{ $json.businessName }} ({{ $json.city }}, {{ $json.category }})\nStage: {{ $json.stage }}\nIntent: {{ $json.intent.intent }} ({{ $json.intent.confidence }})\nEmotion: {{ $json.emotion.emotion }} ({{ $json.emotion.confidence }})\nGoal: {{ $json.goal }}\nNew State: {{ $json.newState }}\n\nIncoming message: \"{{ $json.incomingMessage }}\"\n\nRecent chat history:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Use the conversation memory above to avoid repeating yourself, address unresolved objections, and build on previous interactions.\n\nOutput JSON strategy only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a sales strategy agent. Given the lead context, intent, emotion, and conversation state, determine the best approach.\n\nOutput a JSON object with:\n- goal: what we're trying to achieve\n- next_action: the specific action to take\n- reason: why this approach\n\nOutput ONLY valid JSON."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        192,
+        1904
+      ],
+      "id": "a9911aa6-a63e-4820-954d-e4d1b48fdea1",
+      "name": "Strategy Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet strategy;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  strategy = JSON.parse(cleaned);\n} catch (e) {\n  strategy = {\n    goal: 'generate_interest',\n    approach: 'value_first',\n    angle: 'digital_presence_gap',\n    risk_factors: ['parse_error'],\n    recommended_tone: 'casual'\n  };\n}\n\nconst lead = $('Check Known Lead').first().json;\nreturn {\n  json: {\n    ...lead,\n    strategy\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1904
+      ],
+      "id": "4ef7193c-f974-4112-9f07-7f8c2da8acf4",
+      "name": "Parse Strategy"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nPlan a reply for this lead:\n\nLead: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\nAction: {{ $json.strategy.next_action }}\n\nIncoming: \"{{ $json.incomingMessage }}\"\n\nHistory:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Reference previous interactions from memory. If they raised an objection before, address it. If you promised something, follow up.\n\nPlan the reply structure. JSON only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a message planner for WhatsApp sales replies. Create a structured plan for the response.\n\nOutput JSON with:\n- opening: greeting or acknowledgment\n- main_point: core response\n- cta: call to action (max 1)\n- psychological_trigger: what you're targeting\n\nOutput ONLY valid JSON."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        704,
+        1904
+      ],
+      "id": "a86bf285-3aa7-4ce0-86de-022a71360a74",
+      "name": "Planner Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet plan;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  plan = JSON.parse(cleaned);\n} catch (e) {\n  plan = {\n    opening: 'Buenas!',\n    main_point: 'Vi que no teneis web y me parecio interesante.',\n    cta: 'Si quieres te puedo hacer una muestra sin compromiso.',\n    psychological_trigger: 'curiosity'\n  };\n}\n\nconst data = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    ...data,\n    plan\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        1904
+      ],
+      "id": "90280b13-4459-44e2-bcc1-d77e161ad1f0",
+      "name": "Parse Plan"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nWrite a reply for this lead:\n\nBusiness: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n\nCRITICAL: This is NOT the first message. Use the conversation memory to:\n- Reference previous conversation naturally (not robotically)\n- Address any unresolved objections\n- Follow up on promises you made\n- Build on what you know about them\n- Never repeat the same question or information\n\nWrite the reply now:",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a WhatsApp message writer. Write exactly as a human would type on WhatsApp Web.\n\nRules:\n- Max 2-3 short sentences\n- Break into 2 micro-paragraphs\n- Natural European Spanish (Castellano)\n- Zero or max 1 emoji\n- No corporate language, em-dashes, exclamation spam\n- Never mention AI, templates, or automation\n- Never say you started or finished a mockup\n- Never list features or prices\n- Address as tu\n- Sound like a busy, high-status individual\n- Match the emotional tone of the lead\n\nIf the goal is graceful_exit, write a short, classy goodbye.\nIf the goal is close, be direct but natural.\nIf the goal is overcome_objection, address the concern without being pushy.\n\nOutput ONLY the message text. No JSON, no quotes."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1200,
+        1904
+      ],
+      "id": "3649fa11-e48f-439f-aeaf-28e69e79fd36",
+      "name": "Writer Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Review this reply:\n\n\"{{ $json.text }}\"\n\nFor: {{ $('Parse Strategy').first().json.businessName }}\nIntent: {{ $('Parse Strategy').first().json.intent.intent }}\nGoal: {{ $('Parse Strategy').first().json.strategy.goal }}\n\nJSON review only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a message quality reviewer. Check the reply and output JSON:\n- approved: boolean\n- quality_score: 0-100\n- issues: array of strings\n\nChecks:\n1. Under 150 words?\n2. No AI markers?\n3. No prices/features/jargon?\n4. Single CTA max?\n5. Natural Spanish?\n6. Human-sounding?\n7. Appropriate for context?\n8. Matches strategy?\n9. No hallucinated facts?\n10. Correct business reference?\n\nIf score >= 80, approved = true.\nOutput ONLY valid JSON."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1456,
+        1904
+      ],
+      "id": "7cc41f5f-807e-4b9c-bac3-7d9bf857fc75",
+      "name": "Reviewer Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  return JSON.stringify(nodeOutput);\n}\n\nfunction extractJSON(raw) {\n  let s = raw.trim();\n  s = s.replace(/^```json\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  s = s.replace(/^```\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { return JSON.parse(s); } catch(e) {}\n  const start = s.indexOf('{');\n  const end = s.lastIndexOf('}');\n  if (start !== -1 && end > start) {\n    try { return JSON.parse(s.substring(start, end + 1)); } catch(e) {}\n  }\n  return null;\n}\n\nconst rawOutput = extractText($input.first().json);\nlet review = extractJSON(rawOutput);\n\nif (!review) {\n  review = { approved: false, quality_score: 0, issues: ['review_parse_error'], raw: rawOutput.substring(0, 200) };\n}\n\nconst message = extractText($('Writer Agent').first().json);\nconst lead = $('Parse Strategy').first().json;\n\nreturn {\n  json: {\n    ...lead,\n    message,\n    review\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        1904
+      ],
+      "id": "aed64496-f10f-4ff9-82ab-97e277d3a5dc",
+      "name": "Parse Review"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "approved-check",
+              "leftValue": "={{ $json.review.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1952,
+        1904
+      ],
+      "id": "feff0137-a207-4cfd-a775-5f8ef86ac0f9",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "url": "https://api.ultramsg.com/instance185436/messages/chat",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "f673os74op9rm2of"
+            },
+            {
+              "name": "to",
+              "value": "={{ $json.phone.replace(/\\D/g, '') }}"
+            },
+            {
+              "name": "body",
+              "value": "={{ $json.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2208,
+        1792
+      ],
+      "id": "7b235a61-8b8f-4505-944c-1daac72c0751",
+      "name": "Send Reply"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $('Parse Strategy').first().json;\nconst message = $('Writer Agent').first().json.text || $('Writer Agent').first().json.output || '';\nconst now = new Date().toISOString();\n\nreturn {\n  json: {\n    'Lead Id': data.leadId,\n    'Business Name': data.businessName,\n    'Phone': data.phone,\n    'Message': message,\n    'Direction': 'outbound',\n    'Channel': 'whatsapp',\n    'Status': 'sent',\n    'Timestamp': now,\n    'Message Id': 'msg_' + Date.now()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        1792
+      ],
+      "id": "e05f4798-559e-44ab-b469-cf7d578a6adb",
+      "name": "Format Message"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 447650876,
+          "mode": "list",
+          "cachedResultName": "Messages",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead Id",
+              "displayName": "Lead Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Direction",
+              "displayName": "Direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Id",
+              "displayName": "Message Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2704,
+        1792
+      ],
+      "id": "a83b148c-6ca6-4a5a-aae4-16fe82757ce5",
+      "name": "Log Outbound"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $('Parse Strategy').first().json;\nconst intent = data.intent.intent;\nconst emotion = data.emotion.emotion;\nconst newState = data.newState;\nconst incoming = data.incomingMessage;\n\n// Read previous memory if exists\nlet prevSummary = '';\nlet prevObjections = '';\nlet prevFacts = '';\nlet prevPromises = '';\ntry {\n  const prevMemory = $('Read Memory').first().json;\n  if (prevMemory && prevMemory.Summary) {\n    prevSummary = prevMemory.Summary;\n    prevObjections = prevMemory.Objections || '';\n    prevFacts = prevMemory.Facts || '';\n    prevPromises = prevMemory.Promises || '';\n  }\n} catch (e) {\n  // No previous memory, that's fine\n}\n\n// Accumulate summary (keep last 3 entries max)\nconst newEntry = 'Intent: ' + intent + ', Emotion: ' + emotion + '. Lead said: ' + incoming + '. Agent replied.';\nlet combinedSummary = newEntry;\nif (prevSummary) {\n  const parts = prevSummary.split(' | ').slice(-2); // keep last 2\n  parts.push(newEntry);\n  combinedSummary = parts.join(' | ');\n}\n\n// Accumulate objections\nlet combinedObjections = prevObjections;\nif (intent === 'objection') {\n  const objectionList = prevObjections ? prevObjections.split('; ') : [];\n  objectionList.push(incoming);\n  combinedObjections = objectionList.slice(-5).join('; '); // keep last 5\n}\n\nreturn {\n  json: {\n    'Lead Id': data.leadId,\n    Summary: combinedSummary,\n    Facts: prevFacts,\n    Promises: prevPromises,\n    Objections: combinedObjections,\n    Mood: emotion,\n    Intent: intent,\n    State: newState,\n    'Next Action': data.strategy.next_action,\n    'Last Contact': new Date().toISOString(),\n    'Updated At': new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2944,
+        1792
+      ],
+      "id": "6a3a0829-3c13-4b97-8871-552b9c121fc9",
+      "name": "Build Memory Update"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Conversations",
+          "mode": "list",
+          "__rl": true
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Lead Id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3200,
+        1792
+      ],
+      "id": "fb503141-fcc0-4fa2-b9d0-ef0c19df8f46",
+      "name": "Update Memory"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $('Parse Strategy').first().json;\nconst newState = data.newState;\n\nlet statusUpdate = {};\nif (newState === 'rejected') {\n  statusUpdate = { Status: 'lost' };\n} else if (newState === 'hot') {\n  statusUpdate = { Status: 'contacted' };\n}\n\nreturn {\n  json: {\n    Id: data.leadId,\n    'Current Stage': newState,\n    'Updated At': new Date().toISOString(),\n    ...statusUpdate\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2944,
+        2000
+      ],
+      "id": "12dfb352-6578-4181-a9b6-eb3e8492a79c",
+      "name": "Build Stage Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 983710403,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Owner Name",
+              "displayName": "Owner Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram",
+              "displayName": "Instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook",
+              "displayName": "Facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Google Maps",
+              "displayName": "Google Maps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviews",
+              "displayName": "Reviews",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website Score",
+              "displayName": "Website Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Digital Score",
+              "displayName": "Digital Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current Stage",
+              "displayName": "Current Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Agent",
+              "displayName": "Assigned Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Updated At",
+              "displayName": "Updated At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Id",
+              "displayName": "Lead Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Direction",
+              "displayName": "Direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Id",
+              "displayName": "Message Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3200,
+        2000
+      ],
+      "id": "34db7b60-0fa0-462d-9379-8c65ba1508c0",
+      "name": "Update Lead Stage"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    success: true,\n    message: 'Reply sent and memory updated',\n    phone: $('Parse Strategy').first().json.phone,\n    newState: $('Parse Strategy').first().json.newState\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        1904
+      ],
+      "id": "e31cd5fa-8612-492b-a2db-9a3cf338c151",
+      "name": "Return Success"
+    },
+    {
+      "parameters": {
+        "jsCode": "const review = $input.first().json.review;\nreturn {\n  json: {\n    success: false,\n    message: 'Quality review failed',\n    quality_score: review.quality_score,\n    issues: review.issues\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        2000
+      ],
+      "id": "8266b12e-a702-4685-b303-49cad3dcdf22",
+      "name": "Return Rejected"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "971546d5-ddb8-470d-8e8a-a455d76d7919",
+      "name": "Groq Intent",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        1664
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "34872d85-c06e-47cb-8d7b-ead666649d66",
+      "name": "Groq Emotion",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "id": "d95300dd-5f13-4269-8544-9046f7ceed0c",
+      "name": "Groq Strategy",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        192,
+        2096
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "7192e47f-443a-44c6-ad21-d45386669ea8",
+      "name": "Groq Planner",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        704,
+        2080
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.9
+        }
+      },
+      "id": "15f3d9cc-9a2c-4391-a0ec-a957f6d36790",
+      "name": "Groq Writer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        2096
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "a7e729ef-ca74-4ba5-a5a4-022558024426",
+      "name": "Groq Reviewer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        2112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 447650876,
+          "mode": "list",
+          "cachedResultName": "Messages",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead Id": "={{ $('Check Known Lead').first().json.leadId }}",
+            "Business Name": "={{ $('Check Known Lead').first().json.businessName }}",
+            "Phone": "={{ $('Extract Phone').first().json.phone }}",
+            "Message": "={{ $('Extract Phone').first().json.msgBody }}",
+            "Direction": "inbound",
+            "Channel": "whatsapp",
+            "Status": "received",
+            "Timestamp": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead Id",
+              "displayName": "Lead Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Direction",
+              "displayName": "Direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Id",
+              "displayName": "Message Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1104,
+        2320
+      ],
+      "id": "504e9c35-e394-4830-ab50-9d773b28194d",
+      "name": "Log Inbound"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 447650876,
+          "mode": "list",
+          "cachedResultName": "Messages",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Lead Id",
+              "lookupValue": "={{ $json.leadId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -912,
+        2320
+      ],
+      "id": "010f7b5d-d8c6-448f-a359-7636bc43b363",
+      "name": "Read Memory"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Check Known Lead').first().json;\nconst memoryRows = $input.all();\n\nlet memory = {\n  hasMemory: false,\n  previousMood: '',\n  previousIntent: '',\n  previousState: '',\n  objections: '',\n  promises: '',\n  facts: '',\n  summary: '',\n  lastContact: '',\n  totalConversations: 0\n};\n\nif (memoryRows && memoryRows.length > 0 && memoryRows[0].json && memoryRows[0].json['Lead Id']) {\n  const row = memoryRows[0].json;\n  memory = {\n    hasMemory: true,\n    previousMood: row.Mood || '',\n    previousIntent: row.Intent || '',\n    previousState: row.State || '',\n    objections: row.Objections || '',\n    promises: row.Promises || '',\n    facts: row.Facts || '',\n    summary: row.Summary || '',\n    lastContact: row['Last Contact'] || '',\n    totalConversations: 1\n  };\n}\n\nreturn {\n  json: {\n    ...lead,\n    memory\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -736,
+        2320
+      ],
+      "id": "f3c829ac-ed5f-4674-88d2-763639bd6027",
+      "name": "Merge Memory"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    status: 'ignored',\n    message: 'Not a lead - no action taken'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1584,
+        1904
+      ],
+      "id": "ba050d9e-e13e-4175-b92c-0a64e7d3e5b2",
+      "name": "Unknown Lead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "132944f4-c634-46d8-ac65-424f116d38e0",
+              "leftValue": "={{ $json.filtered }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1808,
+        2096
+      ],
+      "id": "65370ee6-256b-43b0-b829-bb03279025c9",
+      "name": "Is filtered"
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "reply-engine",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -2768,
+          2096
+        ],
+        "id": "c57b17b3-18af-4e98-9feb-c9f99c1353fa",
+        "name": "Reply Webhook",
+        "webhookId": "reply-webhook",
+        "retryOnFail": true
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "follow-up",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -2176,
+          2640
+        ],
+        "id": "8bbb6864-5bbb-4ced-a815-7dd5ae9ba620",
+        "name": "Follow-up Trigger",
+        "webhookId": "follow-up"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst leadId = body.leadId || '';\nconst reason = body.reason || 'scheduled_follow_up';\n\nif (!leadId) {\n  return { json: { error: 'No leadId provided' } };\n}\n\nreturn {\n  json: { leadId, reason }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1904,
+          2768
+        ],
+        "id": "1b1eff0f-f79f-42ae-a93d-f8e5c9224b65",
+        "name": "Parse Follow-up Request"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url",
+            "__rl": true
+          },
+          "sheetName": {
+            "value": "Leads",
+            "mode": "list",
+            "__rl": true
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "Id",
+                "lookupValue": "={{ $json.leadId }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -1664,
+          2768
+        ],
+        "id": "7be11d55-99a8-41e8-8f0a-63aa2714093a",
+        "name": "Follow-up Lookup Lead"
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $input.first().json;\nconst fuRequest = $('Parse Follow-up Request').first().json;\n\nif (!lead || !lead.Id) {\n  return { json: { error: 'Lead not found', leadId: fuRequest.leadId } };\n}\n\nconst rawPhone = lead.Phone || lead.phone || '';\nconst phone = String(rawPhone).replace(/\\D/g, '');\n\nreturn {\n  json: {\n    isKnown: true,\n    leadId: lead.Id,\n    businessName: lead['Business Name'] || '',\n    ownerName: lead['Owner Name'] || '',\n    phone: phone,\n    city: lead.City || '',\n    category: lead.Category || '',\n    stage: lead['Current Stage'] || 'nurturing',\n    status: lead.Status || 'contacted',\n    score: lead['Lead Score'] || 0,\n    incomingMessage: fuRequest.reason,\n    isFollowUp: true,\n    followUpReason: fuRequest.reason,\n    intent: { intent: 'follow_up', confidence: 1.0, reason: fuRequest.reason },\n    emotion: { emotion: 'neutral', confidence: 0.5 }\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1408,
+          2768
+        ],
+        "id": "db529702-02f7-4629-a638-3b93ceec089f",
+        "name": "Follow-up Prepare Data"
+      },
+      {
+        "parameters": {
+          "jsCode": "const data = $input.first().json;\nconst intent = data.intent.intent;\nconst emotion = data.emotion.emotion;\nconst stage = data.stage;\n\nconst stateMap = {\n  'reject': 'rejected',\n  'complaint': 'escalate',\n  'buying_signal': 'hot',\n  'scheduling': 'scheduling',\n  'greeting': stage,\n  'question': stage,\n  'objection': 'objection_handled',\n  'info_request': 'info_sent',\n  'thank_you': 'nurturing',\n  'follow_up': 'follow_up_sent',\n  'other': stage\n};\n\nconst newState = stateMap[intent] || stage;\n\nlet goal = 'continue_conversation';\nif (intent === 'follow_up') goal = 're_engage';\nelse if (intent === 'reject') goal = 'graceful_exit';\nelse if (intent === 'buying_signal') goal = 'close';\nelse if (intent === 'objection') goal = 'overcome_objection';\nelse if (intent === 'scheduling') goal = 'confirm_schedule';\nelse if (intent === 'question') goal = 'answer_and_engage';\nelse if (intent === 'complaint') goal = 'deescalate';\n\nreturn {\n  json: {\n    ...data,\n    newState,\n    goal,\n    nextAction: 'send_reply'\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1152,
+          2768
+        ],
+        "id": "c53c3524-078f-4f91-a5cf-591ec5196ed8",
+        "name": "Follow-up State Machine"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $input.first().json.body;\nconst data = body.data || body;\n\nconst from = data.from || data.sender || '';\nconst fromMe = data.fromMe || data.from_me || false;\nconst msgType = data.type || data.messageType || 'chat';\nconst msgBody = data.body || data.message || data.text || '';\nconst chatId = data.chatId || data.chat_id || from;\n\n// Skip groups and non-chat messages\nif (from.includes('@g.us')) return { json: { filtered: true, reason: 'group' } };\nif (msgType !== 'chat') return { json: { filtered: true, reason: 'not_chat' } };\n\nreturn {\n  json: { from, fromMe, msgType, msgBody, chatId, raw: data }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -2512,
+          2096
+        ],
+        "id": "fdf4e32b-a41a-4243-93f5-84c1cb8277a6",
+        "name": "Parse Incoming"
+      },
+      {
+        "parameters": {
+          "jsCode": "// If filtered, pass through silently\nif ($input.first().json.filtered) {\n  return { json: { filtered: true, reason: $input.first().json.reason } };\n}\n\nconst from = $input.first().json.from;\nconst raw = from.split('@')[0];\nconst cleaned = raw.replace(/[^\\d]/g, '');\nreturn {\n  json: {\n    phone: cleaned,\n    chatId: from,\n    msgBody: $input.first().json.msgBody\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -2016,
+          2096
+        ],
+        "id": "093ec607-2697-4970-b376-6623f130f306",
+        "name": "Extract Phone"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 983710403,
+            "mode": "list",
+            "cachedResultName": "Leads",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "Phone",
+                "lookupValue": "={{ $json.phone }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -1536,
+          2112
+        ],
+        "id": "7f4b4b3f-8b5c-4725-b093-f68313ec6204",
+        "name": "Lookup Lead"
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $input.first().json;\nif (!lead || !lead.Id) {\n  return { json: { isKnown: false, phone: $('Extract Phone').first().json.phone } };\n}\nreturn {\n  json: {\n    isKnown: true,\n    leadId: lead.Id,\n    businessName: lead['Business Name'],\n    ownerName: lead['Owner Name'] || '',\n    phone: lead.Phone,\n    city: lead.City,\n    category: lead.Category,\n    stage: lead['Current Stage'],\n    status: lead.Status,\n    score: lead['Lead Score'],\n    incomingMessage: $('Extract Phone').first().json.msgBody\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1312,
+          2112
+        ],
+        "id": "c6a37d68-ddc6-4bb3-98b5-d576e8605863",
+        "name": "Check Known Lead"
+      },
+      {
+        "parameters": {
+          "url": "https://api.ultramsg.com/instance185436/chats/messages",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "token",
+                "value": "f673os74op9rm2of"
+              },
+              {
+                "name": "chatId",
+                "value": "={{ $node['Extract Phone'].json.chatId }}"
+              },
+              {
+                "name": "limit",
+                "value": "30"
+              },
+              {
+                "name": "sort",
+                "value": "desc"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          -1056,
+          1792
+        ],
+        "id": "3b547b49-a1ec-4990-b4b2-9dd36c3a6535",
+        "name": "Fetch Chat History"
+      },
+      {
+        "parameters": {
+          "jsCode": "const allItems = $input.all();\nif (!allItems || allItems.length === 0) {\n  return { json: { formattedHistory: 'No prior messages.' } };\n}\n\nconst sorted = [...allItems].sort((a, b) => (a.json.timestamp || 0) - (b.json.timestamp || 0));\nconst lines = [];\nfor (const msg of sorted) {\n  const role = msg.json.fromMe ? 'Agent' : 'Lead';\n  const body = (msg.json.body || '').trim();\n  if (!body) continue;\n  lines.push(`${role}: ${body}`);\n}\nreturn {\n  json: { formattedHistory: lines.join('\\n') || 'No prior messages.' }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -800,
+          1792
+        ],
+        "id": "872d239e-e1b6-496d-8295-9130495eb295",
+        "name": "Format History"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nClassify this incoming WhatsApp message:\n\n\"{{ $json.msgBody }}\"\n\nFrom a lead at {{ $json.businessName }} who is in stage: {{ $json.stage }}\n\nOutput JSON only.",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You are an intent detector. Analyze the incoming message and classify it.\n\nOutput a JSON object with:\n- intent: one of [greeting, question, objection, buying_signal, scheduling, reject, complaint, info_request, thank_you, other]\n- confidence: 0.0-1.0\n- reason: brief explanation\n\nOutput ONLY valid JSON."
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          -560,
+          1792
+        ],
+        "id": "3b861bde-2f75-4337-b68a-68853bdc7249",
+        "name": "Intent Agent"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetect the emotion in this message:\n\n\"{{ $json.msgBody }}\"\n\nOutput JSON only.",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You are an emotion detector. Analyze the emotional state of the sender.\n\nOutput a JSON object with:\n- emotion: one of [happy, neutral, curious, busy, excited, angry, frustrated, confused]\n- confidence: 0.0-1.0\n\nOutput ONLY valid JSON."
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          -560,
+          2000
+        ],
+        "id": "45fb04ab-08b0-4a27-9c3e-ff94857f3bc5",
+        "name": "Emotion Agent"
+      },
+      {
+        "parameters": {
+          "jsCode": "const intentRaw = $('Intent Agent').first().json.text || '{}';\nconst emotionRaw = $('Emotion Agent').first().json.text || '{}';\n\nlet intent, emotion;\ntry {\n  intent = JSON.parse(intentRaw.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, ''));\n} catch (e) {\n  intent = { intent: 'other', confidence: 0.5, reason: 'parse_error' };\n}\ntry {\n  emotion = JSON.parse(emotionRaw.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, ''));\n} catch (e) {\n  emotion = { emotion: 'neutral', confidence: 0.5 };\n}\n\nconst lead = $('Check Known Lead').first().json;\nreturn {\n  json: {\n    ...lead,\n    intent,\n    emotion\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -304,
+          1904
+        ],
+        "id": "d859aeb6-857a-4eb9-8645-c9a30a0ed4d1",
+        "name": "Merge Analysis"
+      },
+      {
+        "parameters": {
+          "jsCode": "const d = $input.first().json;\nconst intent = d.intent.intent;\nconst emotion = d.emotion.emotion;\nconst stage = d.stage;\n\nconst stateMap = {\n  'reject': 'rejected',\n  'complaint': 'escalate',\n  'buying_signal': 'hot',\n  'scheduling': 'scheduling',\n  'greeting': stage,\n  'question': stage,\n  'objection': 'objection_handled',\n  'info_request': 'info_sent',\n  'thank_you': 'nurturing',\n  'other': stage\n};\n\nconst newState = stateMap[intent] || stage;\n\nlet goal = 'continue_conversation';\nif (intent === 'reject') goal = 'graceful_exit';\nelse if (intent === 'buying_signal') goal = 'close';\nelse if (intent === 'objection') goal = 'overcome_objection';\nelse if (intent === 'scheduling') goal = 'confirm_schedule';\nelse if (intent === 'question') goal = 'answer_and_engage';\nelse if (intent === 'complaint') goal = 'deescalate';\n\nreturn {\n  json: {\n    ...d,\n    newState,\n    goal,\n    nextAction: intent === 'reject' ? 'send_exit' : 'send_reply'\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -64,
+          1904
+        ],
+        "id": "803b33d2-c92e-4489-94a6-1029b9b306ca",
+        "name": "State Machine"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetermine strategy for this reply:\n\nLead: {{ $json.businessName }} ({{ $json.city }}, {{ $json.category }})\nStage: {{ $json.stage }}\nIntent: {{ $json.intent.intent }} ({{ $json.intent.confidence }})\nEmotion: {{ $json.emotion.emotion }} ({{ $json.emotion.confidence }})\nGoal: {{ $json.goal }}\nNew State: {{ $json.newState }}\n\nIncoming message: \"{{ $json.incomingMessage }}\"\n\nRecent chat history:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Use the conversation memory above to avoid repeating yourself, address unresolved objections, and build on previous interactions.\n\nOutput JSON strategy only.",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You are a sales strategy agent. Given the lead context, intent, emotion, and conversation state, determine the best approach.\n\nOutput a JSON object with:\n- goal: what we're trying to achieve\n- next_action: the specific action to take\n- reason: why this approach\n\nOutput ONLY valid JSON."
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          192,
+          1904
+        ],
+        "id": "a9911aa6-a63e-4820-954d-e4d1b48fdea1",
+        "name": "Strategy Agent"
+      },
+      {
+        "parameters": {
+          "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet strategy;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  strategy = JSON.parse(cleaned);\n} catch (e) {\n  strategy = {\n    goal: 'generate_interest',\n    approach: 'value_first',\n    angle: 'digital_presence_gap',\n    risk_factors: ['parse_error'],\n    recommended_tone: 'casual'\n  };\n}\n\nconst lead = $('Check Known Lead').first().json;\nreturn {\n  json: {\n    ...lead,\n    strategy\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          448,
+          1904
+        ],
+        "id": "4ef7193c-f974-4112-9f07-7f8c2da8acf4",
+        "name": "Parse Strategy"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nPlan a reply for this lead:\n\nLead: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\nAction: {{ $json.strategy.next_action }}\n\nIncoming: \"{{ $json.incomingMessage }}\"\n\nHistory:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Reference previous interactions from memory. If they raised an objection before, address it. If you promised something, follow up.\n\nPlan the reply structure. JSON only.",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You are a message planner for WhatsApp sales replies. Create a structured plan for the response.\n\nOutput JSON with:\n- opening: greeting or acknowledgment\n- main_point: core response\n- cta: call to action (max 1)\n- psychological_trigger: what you're targeting\n\nOutput ONLY valid JSON."
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          704,
+          1904
+        ],
+        "id": "a86bf285-3aa7-4ce0-86de-022a71360a74",
+        "name": "Planner Agent"
+      },
+      {
+        "parameters": {
+          "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet plan;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  plan = JSON.parse(cleaned);\n} catch (e) {\n  plan = {\n    opening: 'Buenas!',\n    main_point: 'Vi que no teneis web y me parecio interesante.',\n    cta: 'Si quieres te puedo hacer una muestra sin compromiso.',\n    psychological_trigger: 'curiosity'\n  };\n}\n\nconst data = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    ...data,\n    plan\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          944,
+          1904
+        ],
+        "id": "90280b13-4459-44e2-bcc1-d77e161ad1f0",
+        "name": "Parse Plan"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nWrite a reply for this lead:\n\nBusiness: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n\nCRITICAL: This is NOT the first message. Use the conversation memory to:\n- Reference previous conversation naturally (not robotically)\n- Address any unresolved objections\n- Follow up on promises you made\n- Build on what you know about them\n- Never repeat the same question or information\n\nWrite the reply now:",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You are a WhatsApp message writer. Write exactly as a human would type on WhatsApp Web.\n\nRules:\n- Max 2-3 short sentences\n- Break into 2 micro-paragraphs\n- Natural European Spanish (Castellano)\n- Zero or max 1 emoji\n- No corporate language, em-dashes, exclamation spam\n- Never mention AI, templates, or automation\n- Never say you started or finished a mockup\n- Never list features or prices\n- Address as tu\n- Sound like a busy, high-status individual\n- Match the emotional tone of the lead\n\nIf the goal is graceful_exit, write a short, classy goodbye.\nIf the goal is close, be direct but natural.\nIf the goal is overcome_objection, address the concern without being pushy.\n\nOutput ONLY the message text. No JSON, no quotes."
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          1200,
+          1904
+        ],
+        "id": "3649fa11-e48f-439f-aeaf-28e69e79fd36",
+        "name": "Writer Agent"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Review this reply:\n\n\"{{ $json.text }}\"\n\nFor: {{ $('Parse Strategy').first().json.businessName }}\nIntent: {{ $('Parse Strategy').first().json.intent.intent }}\nGoal: {{ $('Parse Strategy').first().json.strategy.goal }}\n\nJSON review only.",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You are a message quality reviewer. Check the reply and output JSON:\n- approved: boolean\n- quality_score: 0-100\n- issues: array of strings\n\nChecks:\n1. Under 150 words?\n2. No AI markers?\n3. No prices/features/jargon?\n4. Single CTA max?\n5. Natural Spanish?\n6. Human-sounding?\n7. Appropriate for context?\n8. Matches strategy?\n9. No hallucinated facts?\n10. Correct business reference?\n\nIf score >= 80, approved = true.\nOutput ONLY valid JSON."
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          1456,
+          1904
+        ],
+        "id": "7cc41f5f-807e-4b9c-bac3-7d9bf857fc75",
+        "name": "Reviewer Agent"
+      },
+      {
+        "parameters": {
+          "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  return JSON.stringify(nodeOutput);\n}\n\nfunction extractJSON(raw) {\n  let s = raw.trim();\n  s = s.replace(/^```json\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  s = s.replace(/^```\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { return JSON.parse(s); } catch(e) {}\n  const start = s.indexOf('{');\n  const end = s.lastIndexOf('}');\n  if (start !== -1 && end > start) {\n    try { return JSON.parse(s.substring(start, end + 1)); } catch(e) {}\n  }\n  return null;\n}\n\nconst rawOutput = extractText($input.first().json);\nlet review = extractJSON(rawOutput);\n\nif (!review) {\n  review = { approved: false, quality_score: 0, issues: ['review_parse_error'], raw: rawOutput.substring(0, 200) };\n}\n\nconst message = extractText($('Writer Agent').first().json);\nconst lead = $('Parse Strategy').first().json;\n\nreturn {\n  json: {\n    ...lead,\n    message,\n    review\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1696,
+          1904
+        ],
+        "id": "aed64496-f10f-4ff9-82ab-97e277d3a5dc",
+        "name": "Parse Review"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "approved-check",
+                "leftValue": "={{ $json.review.approved }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          1952,
+          1904
+        ],
+        "id": "feff0137-a207-4cfd-a775-5f8ef86ac0f9",
+        "name": "Approved?"
+      },
+      {
+        "parameters": {
+          "url": "https://api.ultramsg.com/instance185436/messages/chat",
+          "sendBody": true,
+          "contentType": "form-urlencoded",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "token",
+                "value": "f673os74op9rm2of"
+              },
+              {
+                "name": "to",
+                "value": "={{ $json.phone.replace(/\\D/g, '') }}"
+              },
+              {
+                "name": "body",
+                "value": "={{ $json.message }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          2208,
+          1792
+        ],
+        "id": "7b235a61-8b8f-4505-944c-1daac72c0751",
+        "name": "Send Reply"
+      },
+      {
+        "parameters": {
+          "jsCode": "const data = $('Parse Strategy').first().json;\nconst message = $('Writer Agent').first().json.text || $('Writer Agent').first().json.output || '';\nconst now = new Date().toISOString();\n\nreturn {\n  json: {\n    'Lead Id': data.leadId,\n    'Business Name': data.businessName,\n    'Phone': data.phone,\n    'Message': message,\n    'Direction': 'outbound',\n    'Channel': 'whatsapp',\n    'Status': 'sent',\n    'Timestamp': now,\n    'Message Id': 'msg_' + Date.now()\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2448,
+          1792
+        ],
+        "id": "e05f4798-559e-44ab-b469-cf7d578a6adb",
+        "name": "Format Message"
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 447650876,
+            "mode": "list",
+            "cachedResultName": "Messages",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Lead Id",
+                "displayName": "Lead Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Business Name",
+                "displayName": "Business Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Phone",
+                "displayName": "Phone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Direction",
+                "displayName": "Direction",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Channel",
+                "displayName": "Channel",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Status",
+                "displayName": "Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Timestamp",
+                "displayName": "Timestamp",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message Id",
+                "displayName": "Message Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          2704,
+          1792
+        ],
+        "id": "a83b148c-6ca6-4a5a-aae4-16fe82757ce5",
+        "name": "Log Outbound"
+      },
+      {
+        "parameters": {
+          "jsCode": "const data = $('Parse Strategy').first().json;\nconst intent = data.intent.intent;\nconst emotion = data.emotion.emotion;\nconst newState = data.newState;\nconst incoming = data.incomingMessage;\n\n// Read previous memory if exists\nlet prevSummary = '';\nlet prevObjections = '';\nlet prevFacts = '';\nlet prevPromises = '';\ntry {\n  const prevMemory = $('Read Memory').first().json;\n  if (prevMemory && prevMemory.Summary) {\n    prevSummary = prevMemory.Summary;\n    prevObjections = prevMemory.Objections || '';\n    prevFacts = prevMemory.Facts || '';\n    prevPromises = prevMemory.Promises || '';\n  }\n} catch (e) {\n  // No previous memory, that's fine\n}\n\n// Accumulate summary (keep last 3 entries max)\nconst newEntry = 'Intent: ' + intent + ', Emotion: ' + emotion + '. Lead said: ' + incoming + '. Agent replied.';\nlet combinedSummary = newEntry;\nif (prevSummary) {\n  const parts = prevSummary.split(' | ').slice(-2); // keep last 2\n  parts.push(newEntry);\n  combinedSummary = parts.join(' | ');\n}\n\n// Accumulate objections\nlet combinedObjections = prevObjections;\nif (intent === 'objection') {\n  const objectionList = prevObjections ? prevObjections.split('; ') : [];\n  objectionList.push(incoming);\n  combinedObjections = objectionList.slice(-5).join('; '); // keep last 5\n}\n\nreturn {\n  json: {\n    'Lead Id': data.leadId,\n    Summary: combinedSummary,\n    Facts: prevFacts,\n    Promises: prevPromises,\n    Objections: combinedObjections,\n    Mood: emotion,\n    Intent: intent,\n    State: newState,\n    'Next Action': data.strategy.next_action,\n    'Last Contact': new Date().toISOString(),\n    'Updated At': new Date().toISOString()\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2944,
+          1792
+        ],
+        "id": "6a3a0829-3c13-4b97-8871-552b9c121fc9",
+        "name": "Build Memory Update"
+      },
+      {
+        "parameters": {
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url",
+            "__rl": true
+          },
+          "sheetName": {
+            "value": "Conversations",
+            "mode": "list",
+            "__rl": true
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [
+              "Lead Id"
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          3200,
+          1792
+        ],
+        "id": "fb503141-fcc0-4fa2-b9d0-ef0c19df8f46",
+        "name": "Update Memory"
+      },
+      {
+        "parameters": {
+          "jsCode": "const data = $('Parse Strategy').first().json;\nconst newState = data.newState;\n\nlet statusUpdate = {};\nif (newState === 'rejected') {\n  statusUpdate = { Status: 'lost' };\n} else if (newState === 'hot') {\n  statusUpdate = { Status: 'contacted' };\n}\n\nreturn {\n  json: {\n    Id: data.leadId,\n    'Current Stage': newState,\n    'Updated At': new Date().toISOString(),\n    ...statusUpdate\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2944,
+          2000
+        ],
+        "id": "12dfb352-6578-4181-a9b6-eb3e8492a79c",
+        "name": "Build Stage Update"
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 983710403,
+            "mode": "list",
+            "cachedResultName": "Leads",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [
+              "Id"
+            ],
+            "schema": [
+              {
+                "id": "Id",
+                "displayName": "Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Business Name",
+                "displayName": "Business Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Owner Name",
+                "displayName": "Owner Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Phone",
+                "displayName": "Phone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category",
+                "displayName": "Category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Website",
+                "displayName": "Website",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Instagram",
+                "displayName": "Instagram",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Facebook",
+                "displayName": "Facebook",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Google Maps",
+                "displayName": "Google Maps",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Rating",
+                "displayName": "Rating",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Reviews",
+                "displayName": "Reviews",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Website Score",
+                "displayName": "Website Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Digital Score",
+                "displayName": "Digital Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Lead Score",
+                "displayName": "Lead Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Status",
+                "displayName": "Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Current Stage",
+                "displayName": "Current Stage",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Assigned Agent",
+                "displayName": "Assigned Agent",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Source",
+                "displayName": "Source",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Created At",
+                "displayName": "Created At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Updated At",
+                "displayName": "Updated At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Lead Id",
+                "displayName": "Lead Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Direction",
+                "displayName": "Direction",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Channel",
+                "displayName": "Channel",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Timestamp",
+                "displayName": "Timestamp",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message Id",
+                "displayName": "Message Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "row_number",
+                "displayName": "row_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "readOnly": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          3200,
+          2000
+        ],
+        "id": "34db7b60-0fa0-462d-9379-8c65ba1508c0",
+        "name": "Update Lead Stage"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  json: {\n    success: true,\n    message: 'Reply sent and memory updated',\n    phone: $('Parse Strategy').first().json.phone,\n    newState: $('Parse Strategy').first().json.newState\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3456,
+          1904
+        ],
+        "id": "e31cd5fa-8612-492b-a2db-9a3cf338c151",
+        "name": "Return Success"
+      },
+      {
+        "parameters": {
+          "jsCode": "const review = $input.first().json.review;\nreturn {\n  json: {\n    success: false,\n    message: 'Quality review failed',\n    quality_score: review.quality_score,\n    issues: review.issues\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2208,
+          2000
+        ],
+        "id": "8266b12e-a702-4685-b303-49cad3dcdf22",
+        "name": "Return Rejected"
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "id": "971546d5-ddb8-470d-8e8a-a455d76d7919",
+        "name": "Groq Intent",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          -544,
+          1664
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "id": "34872d85-c06e-47cb-8d7b-ead666649d66",
+        "name": "Groq Emotion",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          -544,
+          2144
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.5
+          }
+        },
+        "id": "d95300dd-5f13-4269-8544-9046f7ceed0c",
+        "name": "Groq Strategy",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          192,
+          2096
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.7
+          }
+        },
+        "id": "7192e47f-443a-44c6-ad21-d45386669ea8",
+        "name": "Groq Planner",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          704,
+          2080
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.9
+          }
+        },
+        "id": "15f3d9cc-9a2c-4391-a0ec-a957f6d36790",
+        "name": "Groq Writer",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1200,
+          2096
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "id": "a7e729ef-ca74-4ba5-a5a4-022558024426",
+        "name": "Groq Reviewer",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          1456,
+          2112
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 447650876,
+            "mode": "list",
+            "cachedResultName": "Messages",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Lead Id": "={{ $('Check Known Lead').first().json.leadId }}",
+              "Business Name": "={{ $('Check Known Lead').first().json.businessName }}",
+              "Phone": "={{ $('Extract Phone').first().json.phone }}",
+              "Message": "={{ $('Extract Phone').first().json.msgBody }}",
+              "Direction": "inbound",
+              "Channel": "whatsapp",
+              "Status": "received",
+              "Timestamp": "={{ new Date().toISOString() }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Lead Id",
+                "displayName": "Lead Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Business Name",
+                "displayName": "Business Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Phone",
+                "displayName": "Phone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Direction",
+                "displayName": "Direction",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Channel",
+                "displayName": "Channel",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Status",
+                "displayName": "Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Timestamp",
+                "displayName": "Timestamp",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message Id",
+                "displayName": "Message Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          -1104,
+          2320
+        ],
+        "id": "504e9c35-e394-4830-ab50-9d773b28194d",
+        "name": "Log Inbound"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 447650876,
+            "mode": "list",
+            "cachedResultName": "Messages",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "Lead Id",
+                "lookupValue": "={{ $json.leadId }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          -912,
+          2320
+        ],
+        "id": "010f7b5d-d8c6-448f-a359-7636bc43b363",
+        "name": "Read Memory"
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $('Check Known Lead').first().json;\nconst memoryRows = $input.all();\n\nlet memory = {\n  hasMemory: false,\n  previousMood: '',\n  previousIntent: '',\n  previousState: '',\n  objections: '',\n  promises: '',\n  facts: '',\n  summary: '',\n  lastContact: '',\n  totalConversations: 0\n};\n\nif (memoryRows && memoryRows.length > 0 && memoryRows[0].json && memoryRows[0].json['Lead Id']) {\n  const row = memoryRows[0].json;\n  memory = {\n    hasMemory: true,\n    previousMood: row.Mood || '',\n    previousIntent: row.Intent || '',\n    previousState: row.State || '',\n    objections: row.Objections || '',\n    promises: row.Promises || '',\n    facts: row.Facts || '',\n    summary: row.Summary || '',\n    lastContact: row['Last Contact'] || '',\n    totalConversations: 1\n  };\n}\n\nreturn {\n  json: {\n    ...lead,\n    memory\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -736,
+          2320
+        ],
+        "id": "f3c829ac-ed5f-4674-88d2-763639bd6027",
+        "name": "Merge Memory"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  json: {\n    status: 'ignored',\n    message: 'Not a lead - no action taken'\n  }\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1584,
+          1904
+        ],
+        "id": "ba050d9e-e13e-4175-b92c-0a64e7d3e5b2",
+        "name": "Unknown Lead"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "132944f4-c634-46d8-ac65-424f116d38e0",
+                "leftValue": "={{ $json.filtered }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          -1808,
+          2096
+        ],
+        "id": "65370ee6-256b-43b0-b829-bb03279025c9",
+        "name": "Is filtered"
+      }
+    ],
+    "connections": {
+      "Reply Webhook": {
+        "main": [
+          [
+            {
+              "node": "Parse Incoming",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Follow-up Trigger": {
+        "main": [
+          [
+            {
+              "node": "Parse Follow-up Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Follow-up Request": {
+        "main": [
+          [
+            {
+              "node": "Follow-up Lookup Lead",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Follow-up Lookup Lead": {
+        "main": [
+          [
+            {
+              "node": "Follow-up Prepare Data",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Follow-up Prepare Data": {
+        "main": [
+          [
+            {
+              "node": "Follow-up State Machine",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Follow-up State Machine": {
+        "main": [
+          [
+            {
+              "node": "Strategy Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Incoming": {
+        "main": [
+          [
+            {
+              "node": "Extract Phone",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract Phone": {
+        "main": [
+          [
+            {
+              "node": "Is filtered",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Lookup Lead": {
+        "main": [
+          [
+            {
+              "node": "Check Known Lead",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check Known Lead": {
+        "main": [
+          [
+            {
+              "node": "Log Inbound",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Fetch Chat History",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Fetch Chat History": {
+        "main": [
+          [
+            {
+              "node": "Format History",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Intent Agent": {
+        "main": [
+          [
+            {
+              "node": "Merge Analysis",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Emotion Agent": {
+        "main": [
+          [
+            {
+              "node": "Merge Analysis",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge Analysis": {
+        "main": [
+          [
+            {
+              "node": "State Machine",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "State Machine": {
+        "main": [
+          [
+            {
+              "node": "Strategy Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Strategy Agent": {
+        "main": [
+          [
+            {
+              "node": "Parse Strategy",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Strategy": {
+        "main": [
+          [
+            {
+              "node": "Planner Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Planner Agent": {
+        "main": [
+          [
+            {
+              "node": "Parse Plan",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Plan": {
+        "main": [
+          [
+            {
+              "node": "Writer Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Writer Agent": {
+        "main": [
+          [
+            {
+              "node": "Reviewer Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Reviewer Agent": {
+        "main": [
+          [
+            {
+              "node": "Parse Review",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Review": {
+        "main": [
+          [
+            {
+              "node": "Approved?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Approved?": {
+        "main": [
+          [
+            {
+              "node": "Send Reply",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Return Rejected",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send Reply": {
+        "main": [
+          [
+            {
+              "node": "Format Message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Format Message": {
+        "main": [
+          [
+            {
+              "node": "Log Outbound",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Log Outbound": {
+        "main": [
+          [
+            {
+              "node": "Build Memory Update",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Build Stage Update",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Memory Update": {
+        "main": [
+          [
+            {
+              "node": "Update Memory",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Stage Update": {
+        "main": [
+          [
+            {
+              "node": "Update Lead Stage",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Memory": {
+        "main": [
+          [
+            {
+              "node": "Return Success",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Lead Stage": {
+        "main": [
+          [
+            {
+              "node": "Return Success",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Intent": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Intent Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Emotion": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Emotion Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Strategy": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Strategy Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Planner": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Planner Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Writer": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Writer Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Reviewer": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Reviewer Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Log Inbound": {
+        "main": [
+          [
+            {
+              "node": "Read Memory",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Read Memory": {
+        "main": [
+          [
+            {
+              "node": "Merge Memory",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Merge Memory": {
+        "main": [
+          [
+            {
+              "node": "Intent Agent",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Emotion Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is filtered": {
+        "main": [
+          [
+            {
+              "node": "Unknown Lead",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Lookup Lead",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": []
+  },
+  "tags": [],
+  "meta": null,
+  "parentFolderId": null,
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true
+}

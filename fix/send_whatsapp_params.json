@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "url": "https://api.ultramsg.com/instance185436/messages/chat",
+  "sendBody": true,
+  "contentType": "form-urlencoded",
+  "bodyParameters": {
+    "parameters": [
+      {
+        "name": "token",
+        "value": "f673os74op9rm2of"
+      },
+      {
+        "name": "to",
+        "value": "={{ ($json.phone || $json.Phone || '').replace(/\\D/g, '') }}"
+      },
+      {
+        "name": "body",
+        "value": "={{ $json.message }}"
+      }
+    ]
+  },
+  "options": {}
+}

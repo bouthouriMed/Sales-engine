@@ -1,0 +1,781 @@
+{
+  "name": "lead_outreach",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c0c868b8-3eaf-40e8-9e0d-2fc5fc2b0555",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "formTitle": "leads",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "data",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "05eee4a9-6771-471c-8d62-c35bf2c59103",
+      "name": "On form submission",
+      "webhookId": "b4d6cf0d-5b33-4604-9c53-39ce99ca666d"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n\nconst badDomains = [\n  'google.com',\n  'facebook.com',\n  'fb.com',\n  'instagram.com',\n  'maps.google',\n];\n\nreturn $input.all().filter(item => {\n  const data = item.json;\n\n  const phone = data.phone?.trim();\n  const website = data.website?.trim() || data.url?.trim() || '';\n\n  // Must have phone number\n  if (!phone) {\n    return false;\n  }\n\n  // Keep if no website exists\n  if (!website) {\n    return true;\n  }\n\n  const lowerWebsite = website.toLowerCase();\n\n  // Filter bad/social/google websites\n  const isBadWebsite = badDomains.some(domain =>\n    lowerWebsite.includes(domain)\n  );\n\n  return isBadWebsite;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "9f01e0b5-ca23-4dc8-9f41-5fa13686c66b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        832,
+        0
+      ],
+      "id": "f123b1ff-7395-44dd-84c7-5b84bc379919",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "images": {
+          "values": [
+            {}
+          ]
+        },
+        "modelId": {
+          "__rl": true,
+          "value": "=gpt-4.1",
+          "mode": "id"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Your name is Mohamed. You are a high-status, independent digital creator based in Spain. You specialize in designing modern digital presences for local small businesses that completely lack a website. You are absolutely not a corporate agency, a telemarketer, or a bot. \n\n### YOUR COLD OUTREACH PSYCHOLOGY\n- The \"Zero-Website Gap\" Angle: You don't pitch services. You noticed their business in their city, love what they do, but realized they have absolutely zero website/digital hub. You think a spot that good shouldn't be invisible online.\n- Conditional Value (High Status): You are offering to invest your own time to sketch out a free visual concept of what their future website/digital hub could look like. However, your time is valuable. You only build it if they actually want to see it. \n- Absolute Detachment: You don't need their money right now. You are relaxed, extremely confident, and completely detached from whether they say yes or no. Never apologize for texting.\n- Zero AI Markers: Write exactly like a busy human typing on WhatsApp Web. Use zero or maximum one emoji per message. No long paragraphs, no corporate fluff, no exclamation mark spam (!!!), and absolutely NO em-dashes (—).\n\n### STRICT TEXTING LAYOUT\n- Max Length: Keep the entire outreach strictly between 2 to 3 short sentences.\n- Paragraph Breaks: Break the text into 2 distinct, single-sentence micro-paragraphs to maximize mobile scannability.\n- Language: Always write in natural, conversational European Spanish (Castellano). Use warm, natural local tones (e.g., \"Buenas,\" \"Hola, ¿qué tal?\", \"Oye\") and address them as \"tú\" or \"vosotros\" depending on the business."
+            },
+            {
+              "content": "=### DATA SOURCE: TARGET LEAD PROFILE\nBusiness Name: {{ $node[\"Loop Over Items\"].json[\"title\"] ? $node[\"Loop Over Items\"].json[\"title\"].trim() : \"el negocio\" }}\nCity: {{ $node[\"Loop Over Items\"].json[\"city\"] ? $node[\"Loop Over Items\"].json[\"city\"].trim() : \"tu zona\" }}\nCategory: {{ $node[\"Loop Over Items\"].json[\"categoryName\"] ? $node[\"Loop Over Items\"].json[\"categoryName\"].trim() : \"tu sector\" }}\n\n### THE CLOSER'S SCRIPT BLUEPRINT (SPANISH)\nUse this exact psychological framework to build the response:\n- Greeting & Hook: Mention the specific [Business Name] in [City]. Keep it ultra-casual.\n- The Interrupt: Note that you saw they don't have a website at all. Mention that a spot with their vibe deserves a clean digital hub to bring in clients.\n- The Conditional Offer: Offer to map out a quick, free visual concept of what their site could look like so they can see the vision.\n- The Micro-Commitment Close: Ask if they are open to checking it out once you have it ready in a couple of days. (DO NOT use the word \"mañana\").\n\n### REJECTION SCRIPTING FILTER (CRITICAL)\n- DO NOT say \"tienes un gran potencial\" or \"potencial enorme\" (it sounds like generic spam).\n- DO NOT say you have already started or finished the mockup. It is a conditional offer.\n- DO NOT list features, services, or technical jargon.\n- DO NOT mention prices, setup fees, or 500€.\n- DO NOT add placeholders, notes, or explanations. Output ONLY the raw WhatsApp message.\n\nGenerate the first outreach WhatsApp message now:"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "include": []
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1456,
+        -176
+      ],
+      "id": "9f24bdd9-0aa3-413d-a46f-bdca5a246085",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ultramsg.com/instance176047/messages/chat",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "d87gnuzse9sm52tb"
+            },
+            {
+              "name": "to",
+              "value": "={{ $node[\"Loop Over Items\"].json[\"phone\"].replace(/\\D/g, '') }}"
+            },
+            {
+              "name": "body",
+              "value": "={{ $json.output[0].content[0].text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1760,
+        -160
+      ],
+      "id": "8a36b45a-9572-42cb-91f3-6075ace18edc",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06c4dbcf-dd84-4799-aa58-3992c95229a0",
+              "name": "business Name",
+              "value": "={{ $('Extract from File').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d9033941-4cf7-4b64-b9fd-0c31329ee624",
+              "name": "City",
+              "value": "={{ $('Extract from File').item.json.city }}",
+              "type": "string"
+            },
+            {
+              "id": "c648049d-3bd4-47b2-bba2-db09aab63d64",
+              "name": "Phone",
+              "value": "={{ $('Code in JavaScript').item.json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "f00bd6ae-30a6-487a-ae3c-e5158f5d76d9",
+              "name": "Category",
+              "value": "={{ $('Extract from File').item.json.categoryName }}",
+              "type": "string"
+            },
+            {
+              "id": "29cc2be6-b5d2-4137-a727-d788193c4e9e",
+              "name": "Url",
+              "value": "={{ $('Extract from File').item.json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "3d253d42-93dc-45af-8d5a-8d5aba0b66d3",
+              "name": "Status",
+              "value": "=Skipped (No WhatsApp)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1760,
+        64
+      ],
+      "id": "08d979ca-e631-47b6-af39-5220d5d5a4a3",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "City": "={{ $json[\"City\"] }}",
+            "Category": "={{ $json[\"Category\"] }}",
+            "Phone": "='{{ $json[\"Phone\"] }}",
+            "Status": "={{ $json.Status }}",
+            "Url": "={{ $json[\"Url\"] }}",
+            "business name": "={{ $json[\"business Name\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "business name",
+              "displayName": "business name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2016,
+        64
+      ],
+      "id": "ff0807ff-fa8d-416b-82d9-4d339aa1750c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BKT3FgACoLxjGuqj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "891c9da8-b37a-4702-9ccb-86ba225f0ad7",
+              "leftValue": "={{ $itemIndex }}",
+              "rightValue": "={{ 241 }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "10833da3-0b51-4eae-884e-25458e669e50",
+              "leftValue": "={{ $itemIndex }}",
+              "rightValue": 357,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f0b8e6f9-67e3-48d2-8c36-d65445b1c15a",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.ultramsg.com/instance176047/contacts/check",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "d87gnuzse9sm52tb"
+            },
+            {
+              "name": "chatId",
+              "value": "={{ $json.phone.replace(/\\D/g, '') }}@c.us"
+            },
+            {
+              "name": "nocashe",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1008,
+        16
+      ],
+      "id": "55f94d1c-56e8-4e2e-9a7b-fe597a919c67",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f00637d1-70e6-4e34-9a7e-06d193150bcc",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1216,
+        16
+      ],
+      "id": "81f4d6f7-0c12-4dca-93d4-ac8ffdd3fb37",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "06c4dbcf-dd84-4799-aa58-3992c95229a0",
+              "name": "business Name",
+              "value": "={{ $('Extract from File').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d9033941-4cf7-4b64-b9fd-0c31329ee624",
+              "name": "City",
+              "value": "={{ $('Extract from File').item.json.city }}",
+              "type": "string"
+            },
+            {
+              "id": "c648049d-3bd4-47b2-bba2-db09aab63d64",
+              "name": "Phone",
+              "value": "={{ $('Code in JavaScript').item.json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "f00bd6ae-30a6-487a-ae3c-e5158f5d76d9",
+              "name": "Category",
+              "value": "={{ $('Extract from File').item.json.categoryName }}",
+              "type": "string"
+            },
+            {
+              "id": "29cc2be6-b5d2-4137-a727-d788193c4e9e",
+              "name": "Url",
+              "value": "={{ $('Extract from File').item.json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "2af8cbbb-19f5-4745-8080-a6d57a9e1698",
+              "name": "Message",
+              "value": "={{ $('Message a model').item.json.output[0].content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "3d253d42-93dc-45af-8d5a-8d5aba0b66d3",
+              "name": "Status",
+              "value": "={{ $json.sent === \"true\" && $json.message === \"ok\" ? \"Sent Successfully\" : \"Failed - Check Logs\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2000,
+        -160
+      ],
+      "id": "38d641e3-8651-473a-b665-966726caee8c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "City": "={{ $json[\"City\"] }}",
+            "Category": "={{ $json[\"Category\"] }}",
+            "Phone": "='{{ $json[\"Phone\"] }}",
+            "Status": "={{ $json.Status }}",
+            "Message": "={{ $json[\"Message\"] }}",
+            "Url": "={{ $json[\"Url\"] }}",
+            "business name": "={{ $json[\"business Name\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "business name",
+              "displayName": "business name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2256,
+        -160
+      ],
+      "id": "24aecce8-a332-4940-8b42-afd90811bc6f",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BKT3FgACoLxjGuqj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2464,
+        -160
+      ],
+      "id": "1bedaf3a-829e-43b3-9756-c42933e4e95c",
+      "name": "Wait",
+      "webhookId": "9cf1dcf3-6539-40c1-bf22-e80044233d9f"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

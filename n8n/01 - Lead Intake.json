@@ -1,0 +1,396 @@
+{
+  "name": "01 - Lead Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook - Manual Lead",
+      "webhookId": "lead-intake-webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake-bulk",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "id": "a1b2c3d4-0002-4000-8000-000000000001",
+      "name": "Webhook - Bulk CSV",
+      "webhookId": "lead-intake-bulk-webhook"
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload Bulk Leads (CSV)",
+        "formDescription": "Upload a Google Maps CSV export. Required: title. Optional: phone, city, categoryName, website, totalScore, reviewsCount, url.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Leads File",
+              "fieldType": "file",
+              "requiredField": true,
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv,.xlsx,.xls"
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Upload & Process",
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "CSV uploaded successfully! Your leads are being processed."
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        600
+      ],
+      "id": "a1b2c3d4-0003-4000-8000-000000000001",
+      "name": "CSV Upload Form",
+      "webhookId": "lead-intake-form"
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "={{ $binary ? Object.keys($binary)[0] : 'data' }}",
+        "options": {
+          "headerRow": true,
+          "includeEmptyCells": true,
+          "delimiter": ",",
+          "encoding": "utf-8",
+          "relaxQuotes": true
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        300,
+        600
+      ],
+      "id": "a1b2c3d4-0020-4000-8000-000000000001",
+      "name": "Parse CSV File"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst leads = [];\n\nfor (const item of items) {\n  const d = item.json;\n  \n  const businessName = (d.title || d['Business Name'] || d.businessName || d.business_name || '').trim();\n  const phone = (d.phone || d['Phone'] || d.phoneNumber || d.telephone || '').trim();\n  \n  if (!businessName) continue;\n  \n  const category = (d.categoryName || d['Category'] || d.category || d['categories/0'] || '').trim();\n  \n  leads.push({\n    businessName,\n    ownerName: (d['Owner Name'] || d.ownerName || d.owner_name || d.name || '').trim(),\n    phone,\n    city: (d.city || d['City'] || d.location || '').trim(),\n    category,\n    website: (d.website || d['Website'] || '').trim(),\n    instagram: (d.instagram || d['Instagram'] || '').trim(),\n    facebook: (d.facebook || d['Facebook'] || '').trim(),\n    googleMaps: (d.url || d['Google Maps'] || d.googleMaps || d.google_maps || '').trim(),\n    rating: parseFloat(d.totalScore || d['Rating'] || d.rating) || 0,\n    reviews: parseInt(d.reviewsCount || d['Reviews'] || d.reviews) || 0,\n    source: 'csv_upload'\n  });\n}\n\nreturn leads.map(l => ({ json: l }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        600
+      ],
+      "id": "a1b2c3d4-0004-4000-8000-000000000001",
+      "name": "Normalize Bulk Leads"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(item => {\n  const input = item.json;\n  const phone = (input.phone || '').trim();\n  const businessName = (input.businessName || '').trim();\n  \n  const errors = [];\n  if (!businessName) errors.push('businessName is required');\n  \n  let cleanedPhone = '';\n  if (phone) {\n    cleanedPhone = phone.replace(/[^\\d+]/g, '');\n    if (cleanedPhone.length < 7 || cleanedPhone.length > 15) {\n      errors.push('phone number must be 7-15 digits');\n    }\n  }\n  \n  if (errors.length > 0) {\n    return { json: { valid: false, errors, ...input } };\n  }\n  \n  return {\n    json: {\n      valid: true,\n      errors: [],\n      ...input,\n      phone: cleanedPhone\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        600
+      ],
+      "id": "a1b2c3d4-0006-4000-8000-000000000001",
+      "name": "Validate Lead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "valid-check",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1050,
+        600
+      ],
+      "id": "a1b2c3d4-0022-4000-8000-000000000001",
+      "name": "Is Valid?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(item => {\n  const d = item.json;\n  const nameKey = (d.businessName || '').toLowerCase().replace(/[^a-z0-9]/g, '');\n  let hash = 0;\n  for (let i = 0; i < nameKey.length; i++) {\n    hash = ((hash << 5) - hash) + nameKey.charCodeAt(i);\n    hash |= 0;\n  }\n  const leadId = 'LD-' + Math.abs(hash).toString(36).toUpperCase().padStart(6, '0');\n  \n  let website = (d.website || '').trim();\n  if (website && !website.startsWith('http')) {\n    website = 'https://' + website;\n  }\n\n  const now = new Date().toISOString();\n\n  return {\n    json: {\n      ...d,\n      id: leadId,\n      website: website,\n      websiteScore: 0,\n      digitalScore: 0,\n      leadScore: 0,\n      status: 'new',\n      currentStage: 'intake',\n      assignedAgent: null,\n      createdAt: now,\n      updatedAt: now\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        600
+      ],
+      "id": "a1b2c3d4-0007-4000-8000-000000000001",
+      "name": "Generate Lead ID"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(item => {\n  const d = item.json;\n  return {\n    json: {\n      'Id': d.id || '',\n      'Business Name': d.businessName || '',\n      'Owner Name': d.ownerName || '',\n      'Phone': d.phone || '',\n      'City': d.city || '',\n      'Category': d.category || '',\n      'Website': d.website || '',\n      'Instagram': d.instagram || '',\n      'Facebook': d.facebook || '',\n      'Google Maps': d.googleMaps || '',\n      'Rating': d.rating || 0,\n      'Reviews': d.reviews || 0,\n      'Website Score': d.websiteScore || 0,\n      'Digital Score': d.digitalScore || 0,\n      'Lead Score': d.leadScore || 0,\n      'Status': d.status || 'new',\n      'Current Stage': d.currentStage || 'intake',\n      'Assigned Agent': d.assignedAgent || '',\n      'Source': d.source || 'csv_upload',\n      'Created At': d.createdAt || new Date().toISOString(),\n      'Updated At': d.updatedAt || new Date().toISOString()\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1550,
+        600
+      ],
+      "id": "a1b2c3d4-0010-4000-8000-000000000001",
+      "name": "Map Lead Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "value": "Leads",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1800,
+        600
+      ],
+      "id": "a1b2c3d4-0011-4000-8000-000000000001",
+      "name": "Store Lead in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(item => {\n  const lead = item.json;\n  return {\n    json: {\n      'Lead Id': lead['Id'] || '',\n      'Event': 'LeadCreated',\n      'Timestamp': new Date().toISOString(),\n      'Data': JSON.stringify(lead)\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2050,
+        600
+      ],
+      "id": "a1b2c3d4-0012-4000-8000-000000000001",
+      "name": "Create Event"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "value": "Events",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2300,
+        600
+      ],
+      "id": "a1b2c3d4-0013-4000-8000-000000000001",
+      "name": "Log Event",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook - Manual Lead": {
+      "main": [
+        [
+          {
+            "node": "Validate Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Bulk CSV": {
+      "main": [
+        [
+          {
+            "node": "Normalize Bulk Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV Upload Form": {
+      "main": [
+        [
+          {
+            "node": "Parse CSV File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse CSV File": {
+      "main": [
+        [
+          {
+            "node": "Normalize Bulk Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Bulk Leads": {
+      "main": [
+        [
+          {
+            "node": "Validate Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Lead": {
+      "main": [
+        [
+          {
+            "node": "Is Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid?": {
+      "main": [
+        [
+          {
+            "node": "Generate Lead ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Lead ID": {
+      "main": [
+        [
+          {
+            "node": "Map Lead Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Lead Fields": {
+      "main": [
+        [
+          {
+            "node": "Store Lead in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Lead in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Create Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Event": {
+      "main": [
+        [
+          {
+            "node": "Log Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 3,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
