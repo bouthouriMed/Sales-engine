@@ -3,11 +3,11 @@
   "name": "04 - Reply Engine",
   "active": true,
   "isArchived": false,
-  "versionId": "a8aafc2d-d3b9-4f69-b121-bfc335e5b65a",
-  "activeVersionId": "a8aafc2d-d3b9-4f69-b121-bfc335e5b65a",
+  "versionId": "ea35c811-331e-4400-ae32-d04794524a01",
+  "activeVersionId": "ea35c811-331e-4400-ae32-d04794524a01",
   "triggerCount": 2,
   "createdAt": "2026-07-20T13:35:40.799Z",
-  "updatedAt": "2026-07-21T19:33:35.932Z",
+  "updatedAt": "2026-07-22T11:15:55.796Z",
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -265,7 +265,7 @@
       "main": [
         [
           {
-            "node": "Send Reply",
+            "node": "Save Draft to Sheet",
             "type": "main",
             "index": 0
           }
@@ -429,40 +429,7 @@
     },
     "Log Inbound": {
       "main": [
-        [
-          {
-            "node": "Read Memory",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Read Memory": {
-      "main": [
-        [
-          {
-            "node": "Merge Memory",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Merge Memory": {
-      "main": [
-        [
-          {
-            "node": "Intent Agent",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Emotion Agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Is filtered": {
@@ -477,6 +444,22 @@
         [
           {
             "node": "Lookup Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format History": {
+      "main": [
+        [
+          {
+            "node": "Intent Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Emotion Agent",
             "type": "main",
             "index": 0
           }
@@ -713,7 +696,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nClassify this incoming WhatsApp message:\n\n\"{{ $json.msgBody }}\"\n\nFrom a lead at {{ $json.businessName }} who is in stage: {{ $json.stage }}\n\nOutput JSON only.",
+        "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nClassify this incoming WhatsApp message:\n\n\"{{ $json.incomingMessage }}\"\n\nFrom a lead at {{ $json.businessName }} who is in stage: {{ $json.stage }}\n\nOutput JSON only.",
         "messages": {
           "messageValues": [
             {
@@ -735,7 +718,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetect the emotion in this message:\n\n\"{{ $json.msgBody }}\"\n\nOutput JSON only.",
+        "text": "=--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nDetect the emotion in this message:\n\n\"{{ $json.incomingMessage }}\"\n\nOutput JSON only.",
         "messages": {
           "messageValues": [
             {
@@ -783,7 +766,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetermine strategy for this reply:\n\nLead: {{ $json.businessName }} ({{ $json.city }}, {{ $json.category }})\nStage: {{ $json.stage }}\nIntent: {{ $json.intent.intent }} ({{ $json.intent.confidence }})\nEmotion: {{ $json.emotion.emotion }} ({{ $json.emotion.confidence }})\nGoal: {{ $json.goal }}\nNew State: {{ $json.newState }}\n\nIncoming message: \"{{ $json.incomingMessage }}\"\n\nRecent chat history:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Use the conversation memory above to avoid repeating yourself, address unresolved objections, and build on previous interactions.\n\nOutput JSON strategy only.",
+        "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nDetermine strategy for this reply:\n\nLead: {{ $json.businessName }} ({{ $json.city }}, {{ $json.category }})\nStage: {{ $json.stage }}\nIntent: {{ $json.intent.intent }} ({{ $json.intent.confidence }})\nEmotion: {{ $json.emotion.emotion }} ({{ $json.emotion.confidence }})\nGoal: {{ $json.goal }}\nNew State: {{ $json.newState }}\n\nIncoming message: \"{{ $json.incomingMessage }}\"\n\nIMPORTANT: Use the conversation history above to avoid repeating yourself, address unresolved objections, and build on previous interactions.\n\nOutput JSON strategy only.",
         "messages": {
           "messageValues": [
             {
@@ -818,7 +801,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nPlan a reply for this lead:\n\nLead: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\nAction: {{ $json.strategy.next_action }}\n\nIncoming: \"{{ $json.incomingMessage }}\"\n\nHistory:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Reference previous interactions from memory. If they raised an objection before, address it. If you promised something, follow up.\n\nPlan the reply structure. JSON only.",
+        "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nPlan a reply for this lead:\n\nLead: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\nAction: {{ $json.strategy.next_action }}\n\nIncoming: \"{{ $json.incomingMessage }}\"\n\nIMPORTANT: Reference previous messages from the conversation history. If they raised an objection before, address it. If you promised something, follow up.\n\nPlan the reply structure. JSON only.",
         "messages": {
           "messageValues": [
             {
@@ -853,7 +836,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nWrite a reply for this lead:\n\nBusiness: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n\nCRITICAL: This is NOT the first message. Use the conversation memory to:\n- Reference previous conversation naturally (not robotically)\n- Address any unresolved objections\n- Follow up on promises you made\n- Build on what you know about them\n- Never repeat the same question or information\n\nWrite the reply now:",
+        "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nWrite a reply for this lead:\n\nBusiness: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n\nCRITICAL: This is NOT the first message. Use the conversation history to:\n- Reference previous conversation naturally (not robotically)\n- Address any unresolved objections\n- Follow up on promises you made\n- Build on what you know about them\n- Never repeat the same question or information\n\nWrite the reply now:",
         "messages": {
           "messageValues": [
             {
@@ -875,7 +858,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Review this reply:\n\n\"{{ $json.text }}\"\n\nFor: {{ $('Parse Strategy').first().json.businessName }}\nIntent: {{ $('Parse Strategy').first().json.intent.intent }}\nGoal: {{ $('Parse Strategy').first().json.strategy.goal }}\n\nJSON review only.",
+        "text": "Review this reply:\n\n\"{{ $json.text }}\"\n\nFor: {{ $('Parse Strategy').first().json.businessName }}\nIntent: {{ $('Parse Strategy').first().json.intent.intent }}\nGoal: {{ $('Parse Strategy').first().json.strategy.goal }}\n\nJSON review only.",
         "messages": {
           "messageValues": [
             {
@@ -966,7 +949,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        2208,
+        2576,
         1792
       ],
       "id": "7b235a61-8b8f-4505-944c-1daac72c0751",
@@ -979,7 +962,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2448,
+        2768,
         1792
       ],
       "id": "e05f4798-559e-44ab-b469-cf7d578a6adb",
@@ -1095,7 +1078,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        2704,
+        3024,
         1792
       ],
       "id": "a83b148c-6ca6-4a5a-aae4-16fe82757ce5",
@@ -1108,8 +1091,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2944,
-        1792
+        3280,
+        1616
       ],
       "id": "6a3a0829-3c13-4b97-8871-552b9c121fc9",
       "name": "Build Memory Update"
@@ -1141,8 +1124,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        3200,
-        1792
+        3536,
+        1616
       ],
       "id": "fb503141-fcc0-4fa2-b9d0-ef0c19df8f46",
       "name": "Update Memory"
@@ -1154,7 +1137,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2944,
+        3264,
         2000
       ],
       "id": "12dfb352-6578-4181-a9b6-eb3e8492a79c",
@@ -1446,7 +1429,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        3200,
+        3520,
         2000
       ],
       "id": "34db7b60-0fa0-462d-9379-8c65ba1508c0",
@@ -1459,8 +1442,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3456,
-        1904
+        3776,
+        1840
       ],
       "id": "e31cd5fa-8612-492b-a2db-9a3cf338c151",
       "name": "Return Success"
@@ -1472,8 +1455,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2208,
-        2000
+        2240,
+        2096
       ],
       "id": "8266b12e-a702-4685-b303-49cad3dcdf22",
       "name": "Return Rejected"
@@ -1701,52 +1684,6 @@
     },
     {
       "parameters": {
-        "documentId": {
-          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
-          "mode": "url",
-          "__rl": true
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": 447650876,
-          "mode": "list",
-          "cachedResultName": "Messages",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
-        },
-        "filtersUI": {
-          "values": [
-            {
-              "lookupColumn": "Lead Id",
-              "lookupValue": "={{ $json.leadId }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [
-        -912,
-        2320
-      ],
-      "id": "010f7b5d-d8c6-448f-a359-7636bc43b363",
-      "name": "Read Memory"
-    },
-    {
-      "parameters": {
-        "jsCode": "const lead = $('Check Known Lead').first().json;\nconst memoryRows = $input.all();\n\nlet memory = {\n  hasMemory: false,\n  previousMood: '',\n  previousIntent: '',\n  previousState: '',\n  objections: '',\n  promises: '',\n  facts: '',\n  summary: '',\n  lastContact: '',\n  totalConversations: 0\n};\n\nif (memoryRows && memoryRows.length > 0 && memoryRows[0].json && memoryRows[0].json['Lead Id']) {\n  const row = memoryRows[0].json;\n  memory = {\n    hasMemory: true,\n    previousMood: row.Mood || '',\n    previousIntent: row.Intent || '',\n    previousState: row.State || '',\n    objections: row.Objections || '',\n    promises: row.Promises || '',\n    facts: row.Facts || '',\n    summary: row.Summary || '',\n    lastContact: row['Last Contact'] || '',\n    totalConversations: 1\n  };\n}\n\nreturn {\n  json: {\n    ...lead,\n    memory\n  }\n};"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -736,
-        2320
-      ],
-      "id": "f3c829ac-ed5f-4674-88d2-763639bd6027",
-      "name": "Merge Memory"
-    },
-    {
-      "parameters": {
         "jsCode": "return {\n  json: {\n    status: 'ignored',\n    message: 'Not a lead - no action taken'\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
@@ -1791,6 +1728,331 @@
       ],
       "id": "65370ee6-256b-43b0-b829-bb03279025c9",
       "name": "Is filtered"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 983710403,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Parse Strategy').first().json.leadId }}",
+            "Draft Reply": "={{ $('Parse Review').first().json.message }}",
+            "Draft Status": "pending",
+            "Analysis Intent": "={{ $('Parse Strategy').first().json.intent.intent }}",
+            "Analysis Emotion": "={{ $('Parse Strategy').first().json.intent.emotion }}",
+            "Analysis Stage": "={{ $('Parse Strategy').first().json.newState }}",
+            "Analysis Goal": "={{ $('Parse Strategy').first().json.strategy.goal }}"
+          },
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Owner Name",
+              "displayName": "Owner Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Instagram",
+              "displayName": "Instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Facebook",
+              "displayName": "Facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Google Maps",
+              "displayName": "Google Maps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reviews",
+              "displayName": "Reviews",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website Score",
+              "displayName": "Website Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Digital Score",
+              "displayName": "Digital Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Current Stage",
+              "displayName": "Current Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assigned Agent",
+              "displayName": "Assigned Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Updated At",
+              "displayName": "Updated At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Id",
+              "displayName": "Lead Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Draft Reply",
+              "displayName": "Draft Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Draft Status",
+              "displayName": "Draft Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Analysis Intent",
+              "displayName": "Analysis Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Analysis Emotion",
+              "displayName": "Analysis Emotion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Analysis Stage",
+              "displayName": "Analysis Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Analysis Goal",
+              "displayName": "Analysis Goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        1776
+      ],
+      "id": "7f29f588-f5e2-42bf-b1c6-612a6a1f529c",
+      "name": "Save Draft to Sheet"
     }
   ],
   "nodeGroups": [],
@@ -2024,7 +2286,7 @@
       {
         "parameters": {
           "promptType": "define",
-          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nClassify this incoming WhatsApp message:\n\n\"{{ $json.msgBody }}\"\n\nFrom a lead at {{ $json.businessName }} who is in stage: {{ $json.stage }}\n\nOutput JSON only.",
+          "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nClassify this incoming WhatsApp message:\n\n\"{{ $json.incomingMessage }}\"\n\nFrom a lead at {{ $json.businessName }} who is in stage: {{ $json.stage }}\n\nOutput JSON only.",
           "messages": {
             "messageValues": [
               {
@@ -2046,7 +2308,7 @@
       {
         "parameters": {
           "promptType": "define",
-          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetect the emotion in this message:\n\n\"{{ $json.msgBody }}\"\n\nOutput JSON only.",
+          "text": "=--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nDetect the emotion in this message:\n\n\"{{ $json.incomingMessage }}\"\n\nOutput JSON only.",
           "messages": {
             "messageValues": [
               {
@@ -2094,7 +2356,7 @@
       {
         "parameters": {
           "promptType": "define",
-          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nDetermine strategy for this reply:\n\nLead: {{ $json.businessName }} ({{ $json.city }}, {{ $json.category }})\nStage: {{ $json.stage }}\nIntent: {{ $json.intent.intent }} ({{ $json.intent.confidence }})\nEmotion: {{ $json.emotion.emotion }} ({{ $json.emotion.confidence }})\nGoal: {{ $json.goal }}\nNew State: {{ $json.newState }}\n\nIncoming message: \"{{ $json.incomingMessage }}\"\n\nRecent chat history:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Use the conversation memory above to avoid repeating yourself, address unresolved objections, and build on previous interactions.\n\nOutput JSON strategy only.",
+          "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nDetermine strategy for this reply:\n\nLead: {{ $json.businessName }} ({{ $json.city }}, {{ $json.category }})\nStage: {{ $json.stage }}\nIntent: {{ $json.intent.intent }} ({{ $json.intent.confidence }})\nEmotion: {{ $json.emotion.emotion }} ({{ $json.emotion.confidence }})\nGoal: {{ $json.goal }}\nNew State: {{ $json.newState }}\n\nIncoming message: \"{{ $json.incomingMessage }}\"\n\nIMPORTANT: Use the conversation history above to avoid repeating yourself, address unresolved objections, and build on previous interactions.\n\nOutput JSON strategy only.",
           "messages": {
             "messageValues": [
               {
@@ -2129,7 +2391,7 @@
       {
         "parameters": {
           "promptType": "define",
-          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nPlan a reply for this lead:\n\nLead: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\nAction: {{ $json.strategy.next_action }}\n\nIncoming: \"{{ $json.incomingMessage }}\"\n\nHistory:\n{{ $('Format History').first().json.formattedHistory }}\n\nIMPORTANT: Reference previous interactions from memory. If they raised an objection before, address it. If you promised something, follow up.\n\nPlan the reply structure. JSON only.",
+          "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nPlan a reply for this lead:\n\nLead: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\nAction: {{ $json.strategy.next_action }}\n\nIncoming: \"{{ $json.incomingMessage }}\"\n\nIMPORTANT: Reference previous messages from the conversation history. If they raised an objection before, address it. If you promised something, follow up.\n\nPlan the reply structure. JSON only.",
           "messages": {
             "messageValues": [
               {
@@ -2164,7 +2426,7 @@
       {
         "parameters": {
           "promptType": "define",
-          "text": "\n--- CONVERSATION MEMORY (from previous interactions) ---\n{{ $json.memory.hasMemory ? 'This lead has been contacted before.' : 'First contact with this lead.' }}\n{{ $json.memory.hasMemory ? 'Previous mood: ' + $json.memory.previousMood : '' }}\n{{ $json.memory.hasMemory ? 'Previous intent: ' + $json.memory.previousIntent : '' }}\n{{ $json.memory.hasMemory ? 'Previous state: ' + $json.memory.previousState : '' }}\n{{ $json.memory.hasMemory ? 'Known objections: ' + $json.memory.objections : '' }}\n{{ $json.memory.hasMemory ? 'Promises made: ' + $json.memory.promises : '' }}\n{{ $json.memory.hasMemory ? 'Known facts: ' + $json.memory.facts : '' }}\n{{ $json.memory.hasMemory ? 'Summary: ' + $json.memory.summary : '' }}\n{{ $json.memory.hasMemory ? 'Last contact: ' + $json.memory.lastContact : '' }}\n--- END MEMORY ---\n\nWrite a reply for this lead:\n\nBusiness: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n\nCRITICAL: This is NOT the first message. Use the conversation memory to:\n- Reference previous conversation naturally (not robotically)\n- Address any unresolved objections\n- Follow up on promises you made\n- Build on what you know about them\n- Never repeat the same question or information\n\nWrite the reply now:",
+          "text": "--- CONVERSATION HISTORY ---\n{{ $('Format History').first().json.formattedHistory }}\n\nWrite a reply for this lead:\n\nBusiness: {{ $json.businessName }}\nIntent: {{ $json.intent.intent }}\nEmotion: {{ $json.emotion.emotion }}\nGoal: {{ $json.strategy.goal }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n\nCRITICAL: This is NOT the first message. Use the conversation history to:\n- Reference previous conversation naturally (not robotically)\n- Address any unresolved objections\n- Follow up on promises you made\n- Build on what you know about them\n- Never repeat the same question or information\n\nWrite the reply now:",
           "messages": {
             "messageValues": [
               {
@@ -2186,7 +2448,7 @@
       {
         "parameters": {
           "promptType": "define",
-          "text": "=Review this reply:\n\n\"{{ $json.text }}\"\n\nFor: {{ $('Parse Strategy').first().json.businessName }}\nIntent: {{ $('Parse Strategy').first().json.intent.intent }}\nGoal: {{ $('Parse Strategy').first().json.strategy.goal }}\n\nJSON review only.",
+          "text": "Review this reply:\n\n\"{{ $json.text }}\"\n\nFor: {{ $('Parse Strategy').first().json.businessName }}\nIntent: {{ $('Parse Strategy').first().json.intent.intent }}\nGoal: {{ $('Parse Strategy').first().json.strategy.goal }}\n\nJSON review only.",
           "messages": {
             "messageValues": [
               {
@@ -2277,7 +2539,7 @@
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.4,
         "position": [
-          2208,
+          2576,
           1792
         ],
         "id": "7b235a61-8b8f-4505-944c-1daac72c0751",
@@ -2290,7 +2552,7 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          2448,
+          2768,
           1792
         ],
         "id": "e05f4798-559e-44ab-b469-cf7d578a6adb",
@@ -2406,7 +2668,7 @@
         "type": "n8n-nodes-base.googleSheets",
         "typeVersion": 4.7,
         "position": [
-          2704,
+          3024,
           1792
         ],
         "id": "a83b148c-6ca6-4a5a-aae4-16fe82757ce5",
@@ -2419,8 +2681,8 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          2944,
-          1792
+          3280,
+          1616
         ],
         "id": "6a3a0829-3c13-4b97-8871-552b9c121fc9",
         "name": "Build Memory Update"
@@ -2452,8 +2714,8 @@
         "type": "n8n-nodes-base.googleSheets",
         "typeVersion": 4.7,
         "position": [
-          3200,
-          1792
+          3536,
+          1616
         ],
         "id": "fb503141-fcc0-4fa2-b9d0-ef0c19df8f46",
         "name": "Update Memory"
@@ -2465,7 +2727,7 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          2944,
+          3264,
           2000
         ],
         "id": "12dfb352-6578-4181-a9b6-eb3e8492a79c",
@@ -2757,7 +3019,7 @@
         "type": "n8n-nodes-base.googleSheets",
         "typeVersion": 4.7,
         "position": [
-          3200,
+          3520,
           2000
         ],
         "id": "34db7b60-0fa0-462d-9379-8c65ba1508c0",
@@ -2770,8 +3032,8 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          3456,
-          1904
+          3776,
+          1840
         ],
         "id": "e31cd5fa-8612-492b-a2db-9a3cf338c151",
         "name": "Return Success"
@@ -2783,8 +3045,8 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          2208,
-          2000
+          2240,
+          2096
         ],
         "id": "8266b12e-a702-4685-b303-49cad3dcdf22",
         "name": "Return Rejected"
@@ -3012,52 +3274,6 @@
       },
       {
         "parameters": {
-          "documentId": {
-            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
-            "mode": "url",
-            "__rl": true
-          },
-          "sheetName": {
-            "__rl": true,
-            "value": 447650876,
-            "mode": "list",
-            "cachedResultName": "Messages",
-            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
-          },
-          "filtersUI": {
-            "values": [
-              {
-                "lookupColumn": "Lead Id",
-                "lookupValue": "={{ $json.leadId }}"
-              }
-            ]
-          },
-          "options": {}
-        },
-        "type": "n8n-nodes-base.googleSheets",
-        "typeVersion": 4.5,
-        "position": [
-          -912,
-          2320
-        ],
-        "id": "010f7b5d-d8c6-448f-a359-7636bc43b363",
-        "name": "Read Memory"
-      },
-      {
-        "parameters": {
-          "jsCode": "const lead = $('Check Known Lead').first().json;\nconst memoryRows = $input.all();\n\nlet memory = {\n  hasMemory: false,\n  previousMood: '',\n  previousIntent: '',\n  previousState: '',\n  objections: '',\n  promises: '',\n  facts: '',\n  summary: '',\n  lastContact: '',\n  totalConversations: 0\n};\n\nif (memoryRows && memoryRows.length > 0 && memoryRows[0].json && memoryRows[0].json['Lead Id']) {\n  const row = memoryRows[0].json;\n  memory = {\n    hasMemory: true,\n    previousMood: row.Mood || '',\n    previousIntent: row.Intent || '',\n    previousState: row.State || '',\n    objections: row.Objections || '',\n    promises: row.Promises || '',\n    facts: row.Facts || '',\n    summary: row.Summary || '',\n    lastContact: row['Last Contact'] || '',\n    totalConversations: 1\n  };\n}\n\nreturn {\n  json: {\n    ...lead,\n    memory\n  }\n};"
-        },
-        "type": "n8n-nodes-base.code",
-        "typeVersion": 2,
-        "position": [
-          -736,
-          2320
-        ],
-        "id": "f3c829ac-ed5f-4674-88d2-763639bd6027",
-        "name": "Merge Memory"
-      },
-      {
-        "parameters": {
           "jsCode": "return {\n  json: {\n    status: 'ignored',\n    message: 'Not a lead - no action taken'\n  }\n};"
         },
         "type": "n8n-nodes-base.code",
@@ -3102,6 +3318,331 @@
         ],
         "id": "65370ee6-256b-43b0-b829-bb03279025c9",
         "name": "Is filtered"
+      },
+      {
+        "parameters": {
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 983710403,
+            "mode": "list",
+            "cachedResultName": "Leads",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Id": "={{ $('Parse Strategy').first().json.leadId }}",
+              "Draft Reply": "={{ $('Parse Review').first().json.message }}",
+              "Draft Status": "pending",
+              "Analysis Intent": "={{ $('Parse Strategy').first().json.intent.intent }}",
+              "Analysis Emotion": "={{ $('Parse Strategy').first().json.intent.emotion }}",
+              "Analysis Stage": "={{ $('Parse Strategy').first().json.newState }}",
+              "Analysis Goal": "={{ $('Parse Strategy').first().json.strategy.goal }}"
+            },
+            "matchingColumns": [
+              "Id"
+            ],
+            "schema": [
+              {
+                "id": "Id",
+                "displayName": "Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Business Name",
+                "displayName": "Business Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Owner Name",
+                "displayName": "Owner Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Phone",
+                "displayName": "Phone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Category",
+                "displayName": "Category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Website",
+                "displayName": "Website",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Instagram",
+                "displayName": "Instagram",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Facebook",
+                "displayName": "Facebook",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Google Maps",
+                "displayName": "Google Maps",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Rating",
+                "displayName": "Rating",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Reviews",
+                "displayName": "Reviews",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Website Score",
+                "displayName": "Website Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Digital Score",
+                "displayName": "Digital Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Lead Score",
+                "displayName": "Lead Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Status",
+                "displayName": "Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Current Stage",
+                "displayName": "Current Stage",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Assigned Agent",
+                "displayName": "Assigned Agent",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Source",
+                "displayName": "Source",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Created At",
+                "displayName": "Created At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Updated At",
+                "displayName": "Updated At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Lead Id",
+                "displayName": "Lead Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Draft Reply",
+                "displayName": "Draft Reply",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Draft Status",
+                "displayName": "Draft Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Analysis Intent",
+                "displayName": "Analysis Intent",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Analysis Emotion",
+                "displayName": "Analysis Emotion",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Analysis Stage",
+                "displayName": "Analysis Stage",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Analysis Goal",
+                "displayName": "Analysis Goal",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          2240,
+          1776
+        ],
+        "id": "7f29f588-f5e2-42bf-b1c6-612a6a1f529c",
+        "name": "Save Draft to Sheet"
       }
     ],
     "connections": {
@@ -3356,7 +3897,7 @@
         "main": [
           [
             {
-              "node": "Send Reply",
+              "node": "Save Draft to Sheet",
               "type": "main",
               "index": 0
             }
@@ -3520,40 +4061,7 @@
       },
       "Log Inbound": {
         "main": [
-          [
-            {
-              "node": "Read Memory",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Read Memory": {
-        "main": [
-          [
-            {
-              "node": "Merge Memory",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Merge Memory": {
-        "main": [
-          [
-            {
-              "node": "Intent Agent",
-              "type": "main",
-              "index": 0
-            },
-            {
-              "node": "Emotion Agent",
-              "type": "main",
-              "index": 0
-            }
-          ]
+          []
         ]
       },
       "Is filtered": {
@@ -3573,12 +4081,30 @@
             }
           ]
         ]
+      },
+      "Format History": {
+        "main": [
+          [
+            {
+              "node": "Intent Agent",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Emotion Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
       }
     },
     "nodeGroups": []
   },
   "tags": [],
-  "meta": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
   "parentFolderId": null,
   "scopes": [
     "execution:reveal",

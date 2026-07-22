@@ -2,16 +2,16 @@
   "name": "09 - Send Approved Replies",
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [0, 0],
-      "id": "man-trigger-001",
-      "name": "Manual Trigger"
-    },
-    {
       "parameters": {
-        "operation": "read",
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
         "documentId": {
           "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
           "mode": "url",
@@ -22,31 +22,57 @@
           "mode": "list",
           "__rl": true
         },
-        "filtersUI": {
-          "values": [
-            {
-              "lookupColumn": "Draft Status",
-              "lookupValue": "approved"
-            }
-          ]
-        },
-        "options": {}
+        "event": "rowUpdate",
+        "includeInOutput": "new",
+        "options": {
+          "columnsToWatch": ["Draft Status"]
+        }
       },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [250, 0],
-      "id": "gs-read-001",
-      "name": "Read Approved Drafts",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "gs-trigger-001",
+      "name": "Draft Status Changed",
       "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "LLbO3NmaEWgh9wfJ",
-          "name": "Google Sheets account"
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "NhtpaAlITjK8MTNj",
+          "name": "Google Sheets Trigger account"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const rows = $input.all();\nif (!rows || rows.length === 0) {\n  return { json: { message: 'No approved drafts found', count: 0 } };\n}\n\nconst items = [];\nfor (const row of rows) {\n  const r = row.json;\n  const phone = String(r.Phone || '').replace(/\\D/g, '');\n  const draftReply = r['Draft Reply'] || '';\n  const leadId = r.Id || '';\n  const businessName = r['Business Name'] || '';\n\n  if (!phone || !draftReply || !leadId) continue;\n\n  items.push({\n    json: {\n      leadId,\n      businessName,\n      phone,\n      message: draftReply\n    }\n  });\n}\n\nif (items.length === 0) {\n  return { json: { message: 'No valid drafts to send', count: 0 } };\n}\n\nreturn items;"
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "approved-check",
+              "leftValue": "={{ $json['Draft Status'] }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [250, 0],
+      "id": "if-approved-001",
+      "name": "Is Approved?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst phone = String(r.Phone || '').replace(/\\D/g, '');\nconst draftReply = r['Draft Reply'] || '';\nconst leadId = r.Id || '';\nconst businessName = r['Business Name'] || '';\nconst ownerName = r['Owner Name'] || '';\nconst city = r.City || '';\nconst category = r.Category || '';\nconst stage = r['Current Stage'] || 'nurturing';\nconst status = r.Status || 'contacted';\nconst score = r['Lead Score'] || 0;\n\n// Analysis columns saved by Reply Engine\nconst analysisIntent = r['Analysis Intent'] || 'other';\nconst analysisEmotion = r['Analysis Emotion'] || 'neutral';\nconst analysisStage = r['Analysis Stage'] || stage;\nconst analysisGoal = r['Analysis Goal'] || 'continue_conversation';\n\nif (!phone || !draftReply || !leadId) {\n  return { json: { error: 'Missing phone, draft, or leadId', leadId } };\n}\n\nreturn {\n  json: {\n    leadId,\n    businessName,\n    ownerName,\n    phone,\n    city,\n    category,\n    stage,\n    status,\n    score,\n    message: draftReply,\n    analysisIntent,\n    analysisEmotion,\n    analysisStage,\n    analysisGoal\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -129,13 +155,57 @@
     },
     {
       "parameters": {
-        "jsCode": "const leadId = $('Parse Approved Drafts').first().json.leadId;\nconst now = new Date().toISOString();\n\nreturn {\n  json: {\n    Id: leadId,\n    'Draft Status': 'sent',\n    'Updated At': now\n  }\n};"
+        "jsCode": "const data = $('Parse Approved Drafts').first().json;\nconst intent = data.analysisIntent;\nconst emotion = data.analysisEmotion;\nconst newState = data.analysisStage;\nconst incoming = data.message;\n\n// Build memory entry\nconst newEntry = 'Intent: ' + intent + ', Emotion: ' + emotion + '. Lead received draft reply.';\n\nreturn {\n  json: {\n    'Lead Id': data.leadId,\n    Summary: newEntry,\n    Facts: '',\n    Promises: '',\n    Objections: intent === 'objection' ? incoming : '',\n    Mood: emotion,\n    Intent: intent,\n    State: newState,\n    'Next Action': data.analysisGoal,\n    'Last Contact': new Date().toISOString(),\n    'Updated At': new Date().toISOString()\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1500, 0],
+      "position": [1500, 200],
+      "id": "code-memory-001",
+      "name": "Build Memory Update"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "mode": "url",
+          "__rl": true
+        },
+        "sheetName": {
+          "value": "Conversations",
+          "mode": "list",
+          "__rl": true
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["Lead Id"],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1750, 200],
+      "id": "gs-memory-001",
+      "name": "Update Memory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LLbO3NmaEWgh9wfJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $('Parse Approved Drafts').first().json;\nconst newState = data.analysisStage;\nconst intent = data.analysisIntent;\n\nlet statusUpdate = {};\nif (newState === 'rejected') {\n  statusUpdate = { Status: 'lost' };\n} else if (newState === 'hot') {\n  statusUpdate = { Status: 'contacted' };\n}\n\nconst now = new Date().toISOString();\n\nreturn {\n  json: {\n    Id: data.leadId,\n    'Current Stage': newState,\n    'Updated At': now,\n    'Draft Status': 'sent',\n    ...statusUpdate\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1500, 400],
       "id": "code-stage-001",
-      "name": "Build Status Update"
+      "name": "Build Stage Update"
     },
     {
       "parameters": {
@@ -153,9 +223,7 @@
         "columns": {
           "mappingMode": "autoMapInputData",
           "value": {},
-          "matchingColumns": [
-            "Id"
-          ],
+          "matchingColumns": ["Id"],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
         },
@@ -163,9 +231,9 @@
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [1750, 0],
+      "position": [1750, 400],
       "id": "gs-update-001",
-      "name": "Update Draft Status",
+      "name": "Update Lead Stage",
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "LLbO3NmaEWgh9wfJ",
@@ -175,18 +243,18 @@
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "Draft Status Changed": {
       "main": [
         [
           {
-            "node": "Read Approved Drafts",
+            "node": "Is Approved?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read Approved Drafts": {
+    "Is Approved?": {
       "main": [
         [
           {
@@ -194,7 +262,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Parse Approved Drafts": {
@@ -234,18 +303,34 @@
       "main": [
         [
           {
-            "node": "Build Status Update",
+            "node": "Build Memory Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Stage Update",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Status Update": {
+    "Build Memory Update": {
       "main": [
         [
           {
-            "node": "Update Draft Status",
+            "node": "Update Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Stage Update": {
+      "main": [
+        [
+          {
+            "node": "Update Lead Stage",
             "type": "main",
             "index": 0
           }

@@ -1,667 +1,18 @@
 {
+  "id": "1a7ZLlIbWgsPTrlL",
   "name": "03 - Outreach Engine",
-  "nodes": [
-    {
-      "parameters": {
-        "pollTimes": {
-          "item": [
-            {
-              "mode": "everyMinute"
-            }
-          ]
-        },
-        "documentId": {
-          "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
-          "__rl": true
-        },
-        "sheetName": {
-          "mode": "list",
-          "value": "Leads",
-          "__rl": true
-        },
-        "event": "rowAdded",
-        "options": {}
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000001",
-      "name": "New Lead Detected",
-      "type": "n8n-nodes-base.googleSheetsTrigger",
-      "typeVersion": 1,
-      "position": [0, 0],
-      "credentials": {
-        "googleSheetsTriggerOAuth2Api": {
-          "id": "NhtpaAlITjK8MTNj",
-          "name": "Google Sheets Trigger account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "outreach-engine",
-        "responseMode": "lastNode",
-        "options": {}
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000002",
-      "name": "Manual Outreach Trigger",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [0, 300],
-      "webhookId": "outreach-engine"
-    },
-    {
-      "parameters": {
-        "batchSize": 1,
-        "options": {
-          "reset": false
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000003",
-      "name": "Loop Over Leads",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [300, 0]
-    },
-    {
-      "parameters": {
-        "jsCode": "const lead = $input.first().json;\nconst rawPhone = lead.Phone || lead.phone || '';\nconst phone = String(rawPhone).replace(/\\D/g, '');\n\nreturn {\n  json: {\n    leadId: lead.Id || '',\n    businessName: lead['Business Name'] || lead.title || '',\n    ownerName: lead['Owner Name'] || '',\n    phone: phone,\n    city: lead.City || '',\n    category: lead.Category || '',\n    website: lead.Website || '',\n    instagram: lead.Instagram || '',\n    facebook: lead.Facebook || '',\n    rating: parseFloat(lead.Rating) || 0,\n    reviews: parseInt(lead.Reviews) || 0,\n    leadScore: parseFloat(lead['Lead Score']) || 0,\n    websiteScore: parseFloat(lead['Website Score']) || 0,\n    digitalScore: parseFloat(lead['Digital Score']) || 0,\n    status: lead.Status || 'new',\n    currentStage: lead['Current Stage'] || 'intake',\n    updatedAt: lead['Updated At'] || lead['Created At'] || ''\n  }\n};\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [520, 0],
-      "id": "extract-lead-info",
-      "name": "Extract Lead Info"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "status-new",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "new",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            },
-            {
-              "id": "stage-intake",
-              "leftValue": "={{ $json.currentStage }}",
-              "rightValue": "intake",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [720, 0],
-      "id": "already-contacted",
-      "name": "Already Contacted?"
-    },
-    {
-      "parameters": {
-        "jsCode": "const lead = $input.first().json;\nreturn {\n  json: {\n    skipped: true,\n    reason: 'already_contacted',\n    leadId: lead.leadId || '',\n    status: lead.status,\n    currentStage: lead.currentStage\n  }\n};\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [940, 160],
-      "id": "skip-contacted",
-      "name": "Skip Already Contacted"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "phone-check",
-              "leftValue": "={{ $json.phone }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEquals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [720, 0],
-      "id": "has-phone",
-      "name": "Has Phone?"
-    },
-    {
-      "parameters": {
-        "method": "GET",
-        "url": "=https://api.ultramsg.com/instance185436/contacts/check",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "token",
-              "value": "f673os74op9rm2of"
-            },
-            {
-              "name": "chatId",
-              "value": "={{ $json.phone + \"@c.us\" }}"
-            },
-            {
-              "name": "nocache",
-              "value": "true"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [940, -120],
-      "id": "check-whatsapp",
-      "name": "Check WhatsApp"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "wa-status",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "valid",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [1160, -120],
-      "id": "has-whatsapp",
-      "name": "Has WhatsApp?"
-    },
-    {
-      "parameters": {
-        "jsCode": "const item = $input.first().json;\n\nlet digitalPresence = [];\nif (item.website) digitalPresence.push('Has website: ' + item.website);\nelse digitalPresence.push('NO website');\nif (item.instagram) digitalPresence.push('Has Instagram: ' + item.instagram);\nelse digitalPresence.push('NO Instagram');\nif (item.facebook) digitalPresence.push('Has Facebook: ' + item.facebook);\nelse digitalPresence.push('NO Facebook');\nif (item.rating > 0) digitalPresence.push('Google rating: ' + item.rating + ' (' + item.reviews + ' reviews)');\n\nreturn {\n  json: {\n    leadId: item.leadId,\n    businessName: item.businessName,\n    ownerName: item.ownerName,\n    phone: item.phone,\n    city: item.city,\n    category: item.category,\n    leadScore: item.leadScore,\n    websiteScore: item.websiteScore,\n    digitalScore: item.digitalScore,\n    digitalPresence: digitalPresence.join('; '),\n    hasWebsite: !!item.website,\n    hasInstagram: !!item.instagram,\n    hasFacebook: !!item.facebook\n  }\n};\n"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000004",
-      "name": "Research Agent",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1380, -120]
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Analyze this lead and determine the best outreach strategy. Output JSON only.\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\nOwner: {{ $json.ownerName }}\nLead Score: {{ $json.leadScore }}\nWebsite Score: {{ $json.websiteScore }}\nDigital Score: {{ $json.digitalScore }}\n\nDigital Presence:\n{{ $json.digitalPresence }}\n\nKey Facts:\n- Has website: {{ $json.hasWebsite }}\n- Has Instagram: {{ $json.hasInstagram }}\n- Has Facebook: {{ $json.hasFacebook }}",
-        "messages": {
-          "messageValues": [
-            {
-              "type": "SystemMessagePromptTemplate",
-              "message": "You analyze local businesses in Spain for WhatsApp outreach. Return JSON only.\n\nGiven a business profile, identify:\n- The biggest digital gap (no website, no Instagram, etc.)\n- The best psychological approach (curiosity, social_proof, reciprocity, loss_aversion)\n- The specific angle to lead with\n- Tone: casual, warm, professional_friendly, respectful, or enthusiastic\n\nReturn JSON:\n{\n  \"goal\": \"one sentence\",\n  \"approach\": \"method name\",\n  \"angle\": \"specific observation\",\n  \"risk_factors\": [\"things to avoid\"],\n  \"recommended_tone\": \"one word\"\n}\n\nRules: Only valid JSON. Base angle on actual data. Never guess. No aggressive approaches.\n"
-            }
-          ]
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000005",
-      "name": "Strategy Agent",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [1600, -120]
-    },
-    {
-      "parameters": {
-        "model": "llama-3.1-8b-instant",
-        "options": {
-          "temperature": 0.7
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000020",
-      "name": "Groq Strategy",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
-      "typeVersion": 1,
-      "position": [1650, 80],
-      "credentials": {
-        "groqApi": {
-          "id": "aPlhJXcazybjaFQ9",
-          "name": "Groq Api"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet strategy;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  strategy = JSON.parse(cleaned);\n} catch (e) {\n  strategy = {\n    goal: 'generate_interest',\n    approach: 'value_first',\n    angle: 'digital_presence_gap',\n    risk_factors: ['parse_error'],\n    recommended_tone: 'casual'\n  };\n}\n\nconst lead = $('Extract Lead Info').first().json;\nreturn {\n  json: {\n    ...lead,\n    strategy\n  }\n};\n"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000006",
-      "name": "Parse Strategy",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1820, -120]
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Create a message plan for this lead:\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\nOwner: {{ $json.ownerName }}\n\nStrategy:\n- Goal: {{ $json.strategy.goal }}\n- Approach: {{ $json.strategy.approach }}\n- Angle: {{ $json.strategy.angle }}\n- Tone: {{ $json.strategy.recommended_tone }}\n\nDigital Presence:\n{{ $json.digitalPresence }}\n\nPlan a concise, human outreach message. JSON only.",
-        "messages": {
-          "messageValues": [
-            {
-              "type": "SystemMessagePromptTemplate",
-              "message": "You create message blueprints for WhatsApp outreach to local businesses in Spain.\n\nGiven a business profile and strategy, design:\n- OPENING: Natural greeting referencing something specific about their business\n- MAIN POINT: Connect observation to a benefit for the owner\n- CTA: Low-friction question easy to say yes to\n\nReturn JSON:\n{\n  \"opening\": \"greeting/hook\",\n  \"main_point\": \"core message\",\n  \"cta\": \"call to action\",\n  \"psychological_trigger\": \"curiosity|reciprocity|social_proof|specificity|authenticity\"\n}\n\nRules: Only valid JSON. Opening must reference specific business data. CTA must be effortless. Under 50 words total. No AI/automation mentions.\n"
-            }
-          ]
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000007",
-      "name": "Planner Agent",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [2040, -120]
-    },
-    {
-      "parameters": {
-        "model": "llama-3.1-8b-instant",
-        "options": {
-          "temperature": 0.8
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000021",
-      "name": "Groq Planner",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
-      "typeVersion": 1,
-      "position": [2090, 80],
-      "credentials": {
-        "groqApi": {
-          "id": "aPlhJXcazybjaFQ9",
-          "name": "Groq Api"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet plan;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  plan = JSON.parse(cleaned);\n} catch (e) {\n  plan = {\n    opening: 'Buenas!',\n    main_point: 'Vi que no teneis web y me parecio interesante.',\n    cta: 'Si quieres te puedo hacer una muestra sin compromiso.',\n    psychological_trigger: 'curiosity'\n  };\n}\n\nconst data = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    ...data,\n    plan\n  }\n};\n"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000008",
-      "name": "Parse Plan",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [2260, -120]
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Write a WhatsApp outreach message for this lead:\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main Point: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n- Trigger: {{ $json.plan.psychological_trigger }}\n\nWrite the final message now:",
-        "messages": {
-          "messageValues": [
-            {
-              "type": "SystemMessagePromptTemplate",
-              "message": "You are Mohamed, a Moroccan-Spanish digital creator in Spain. You reach out to local businesses on WhatsApp because you genuinely noticed something about them.\n\nVOICE: Texting a friend of a friend. Warm but not familiar. Use \"tu\". 2-3 short sentences max. Zero emojis or max 1 subtle one. No exclamation marks in bulk.\n\nFORBIDDEN: Corporate language, buzzwords (soluciones, estrategia, presencia digital, impacto, crecimiento), \"te ofrezco\", \"podemos ayudarte\", fake urgency, guilt, mentioning AI/automation/templates.\n\nSTRUCTURE:\n1. OBSERVATION — Something specific about their business\n2. BRIDGE — Connect to a consequence they care about\n3. VALUE OFFER — One concrete free thing (not a consultation)\n4. CTA — Question so easy to answer that ignoring it feels rude\n\nOutput ONLY the final WhatsApp message text. No JSON. No quotes. Just the message.\n"
-            }
-          ]
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000009",
-      "name": "Writer Agent",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [2480, -120]
-    },
-    {
-      "parameters": {
-        "model": "llama-3.1-8b-instant",
-        "options": {
-          "temperature": 0.85
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000022",
-      "name": "Groq Writer",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
-      "typeVersion": 1,
-      "position": [2530, 80],
-      "credentials": {
-        "groqApi": {
-          "id": "aPlhJXcazybjaFQ9",
-          "name": "Groq Api"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Review this outreach message:\n\n\"{{ $json.text }}\"\n\nFor business: {{ $('Parse Strategy').first().json.businessName }}\nCategory: {{ $('Parse Strategy').first().json.category }}\nStrategy angle: {{ $('Parse Strategy').first().json.strategy.angle }}\n\nOutput JSON review only.",
-        "messages": {
-          "messageValues": [
-            {
-              "type": "SystemMessagePromptTemplate",
-              "message": "Review this WhatsApp outreach message. Score each criterion 0-20, total /100.\n\nCRITERIA:\n1. AUTHENTICITY — Sounds like a real person? Zero AI markers?\n2. PERSONALIZATION — References something specific about THIS business?\n3. VALUE CLARITY — Benefit clear in 5 seconds? Focus on their problem?\n4. CONVERSATION-STARTING — Invites a reply? Easy CTA?\n5. COMPLIANCE — Under 40 words? Natural Spanish? No forbidden patterns?\n\nReturn JSON:\n{\n  \"approved\": true/false,\n  \"quality_score\": 0-100,\n  \"breakdown\": { each criterion score },\n  \"issues\": [\"problems or empty\"],\n  \"rewrite_suggestion\": \"better version if rejected\"\n}\n\nRules: approved = true ONLY if score >= 80 AND no score below 12. If rejected, provide rewrite. Output JSON only.\n"
-            }
-          ]
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000010",
-      "name": "Reviewer Agent",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [2700, -120]
-    },
-    {
-      "parameters": {
-        "model": "llama-3.1-8b-instant",
-        "options": {
-          "temperature": 0.3
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000023",
-      "name": "Groq Reviewer",
-      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
-      "typeVersion": 1,
-      "position": [2750, 80],
-      "credentials": {
-        "groqApi": {
-          "id": "aPlhJXcazybjaFQ9",
-          "name": "Groq Api"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nfunction extractJSON(raw) {\n  let s = raw.trim();\n  s = s.replace(/^```json\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  s = s.replace(/^```\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { return JSON.parse(s); } catch(e) {}\n  const start = s.indexOf('{');\n  const end = s.lastIndexOf('}');\n  if (start !== -1 && end > start) {\n    try { return JSON.parse(s.substring(start, end + 1)); } catch(e) {}\n  }\n  return null;\n}\n\nconst rawOutput = extractText($input.first().json);\nlet review = extractJSON(rawOutput);\n\nif (!review) {\n  review = { approved: false, quality_score: 0, issues: ['review_parse_error'], raw: rawOutput.substring(0, 200) };\n}\n\nconst message = extractText($('Writer Agent').first().json);\nconst lead = $('Parse Strategy').first().json;\n\nreturn {\n  json: {\n    ...lead,\n    message,\n    review\n  }\n};\n"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000011",
-      "name": "Parse Review",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [2920, -120]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "review-check",
-              "leftValue": "={{ $json.review.approved }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        }
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000012",
-      "name": "Approved?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [3140, -120]
-    },
-    {
-      "parameters": {
-        "jsCode": "const item = $input.first().json;\nconst phone = String(item.phone || '').replace(/\\D/g, '');\nconst message = String(item.message || '');\n\nreturn {\n  json: {\n    to: phone,\n    body: message\n  }\n};\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [3360, -220],
-      "id": "prepare-send",
-      "name": "Prepare Send"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.ultramsg.com/instance185436/messages/chat",
-        "sendBody": true,
-        "contentType": "form-urlencoded",
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "token",
-              "value": "f673os74op9rm2of"
-            },
-            {
-              "name": "to",
-              "value": "={{ $json.to }}"
-            },
-            {
-              "name": "body",
-              "value": "={{ $json.body }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000013",
-      "name": "Send WhatsApp",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.4,
-      "position": [3580, -220]
-    },
-    {
-      "parameters": {
-        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '';\n    }\n  }\n  return '';\n}\n\nconst lead = $('Parse Strategy').first().json;\nconst message = extractText($('Writer Agent').first().json);\nconst whatsappResult = $input.first().json;\n\nconst now = new Date().toISOString();\nconst sent = whatsappResult.sent === 'true' || whatsappResult.message === 'ok';\n\nreturn {\n  json: {\n    'Lead Id': lead.leadId || lead.Id || '',\n    'Business Name': lead.businessName,\n    'Phone': lead.phone,\n    'Message': message,\n    'Direction': 'outbound',\n    'Channel': 'whatsapp',\n    'Status': sent ? 'sent' : 'failed',\n    'Timestamp': now,\n    'Message Id': 'msg_' + Date.now()\n  }\n};\n"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000014",
-      "name": "Format Message Record",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [3800, -320]
-    },
-    {
-      "parameters": {
-        "operation": "append",
-        "documentId": {
-          "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
-          "__rl": true
-        },
-        "sheetName": {
-          "mode": "list",
-          "value": "Messages",
-          "__rl": true
-        },
-        "columns": {
-          "mappingMode": "autoMapInputData",
-          "value": {},
-          "matchingColumns": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000015",
-      "name": "Log Message",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [4020, -320],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "LLbO3NmaEWgh9wfJ",
-          "name": "Google Sheets account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "const lead = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    'Id': lead.leadId || lead.Id || '',\n    'Status': 'contacted',\n    'Current Stage': 'outreach_sent',\n    'Updated At': new Date().toISOString()\n  }\n};\n"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000016",
-      "name": "Build CRM Update",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [3800, -120]
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "documentId": {
-          "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
-          "__rl": true
-        },
-        "sheetName": {
-          "mode": "list",
-          "value": "Leads",
-          "__rl": true
-        },
-        "columns": {
-          "mappingMode": "autoMapInputData",
-          "value": {},
-          "matchingColumns": [
-            "Id"
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000017",
-      "name": "Update Lead Stage",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [4020, -120],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "LLbO3NmaEWgh9wfJ",
-          "name": "Google Sheets account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "resume": "timeInterval",
-        "amount": 20,
-        "unit": "seconds"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000018",
-      "name": "Wait 20s",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [4240, -120]
-    },
-    {
-      "parameters": {
-        "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'message_not_approved',\n    quality_score: $input.first().json.review.quality_score,\n    issues: $input.first().json.review.issues\n  }\n};\n"
-      },
-      "id": "d4e5f6a7-0001-0001-0001-000000000019",
-      "name": "Return Rejected",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [3360, 0]
-    },
-    {
-      "parameters": {
-        "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'no_whatsapp',\n    leadId: $input.first().json.leadId || ''\n  }\n};\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [940, 120],
-      "id": "skip-no-wa-phone",
-      "name": "Skip No Phone"
-    },
-    {
-      "parameters": {
-        "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'no_whatsapp',\n    leadId: $input.first().json.leadId || ''\n  }\n};\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1380, 120],
-      "id": "skip-no-wa",
-      "name": "Skip No WhatsApp"
-    },
-    {
-      "parameters": {
-        "jsCode": "const lead = $('Extract Lead Info').first().json;\nreturn {\n  json: {\n    'Id': lead.leadId || '',\n    'Status': 'contacted',\n    'Current Stage': 'no_whatsapp',\n    'Updated At': new Date().toISOString()\n  }\n};\n"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1600, 120],
-      "id": "prep-no-wa-update",
-      "name": "Prepare No WA Update"
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "documentId": {
-          "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
-          "__rl": true
-        },
-        "sheetName": {
-          "mode": "list",
-          "value": "Leads",
-          "__rl": true
-        },
-        "columns": {
-          "mappingMode": "autoMapInputData",
-          "value": {},
-          "matchingColumns": [
-            "Id"
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [1820, 120],
-      "id": "update-no-wa",
-      "name": "Update Lead No WhatsApp",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "LLbO3NmaEWgh9wfJ",
-          "name": "Google Sheets account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "resume": "timeInterval",
-        "amount": 20,
-        "unit": "seconds"
-      },
-      "id": "wait-no-wa",
-      "name": "Wait No WA 20s",
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [2040, 120]
-    }
-  ],
+  "active": true,
+  "isArchived": false,
+  "versionId": "9f535dcb-97ca-4b51-b903-1670fae55a44",
+  "activeVersionId": "9f535dcb-97ca-4b51-b903-1670fae55a44",
+  "triggerCount": 2,
+  "createdAt": "2026-07-19T18:29:48.487Z",
+  "updatedAt": "2026-07-22T12:19:30.439Z",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
   "connections": {
     "New Lead Detected": {
       "main": [
@@ -972,11 +323,6 @@
         ]
       ]
     },
-    "Log Message": {
-      "main": [
-        []
-      ]
-    },
     "Build CRM Update": {
       "main": [
         [
@@ -1077,10 +423,3083 @@
       ]
     }
   },
-  "settings": {
-    "executionOrder": "v1"
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 983710403,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "9db84cbb-1b5f-4211-b78b-7673043cd746",
+      "name": "New Lead Detected",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        18704,
+        10608
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "outreach-engine",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "e921631c-eba5-424a-bc63-a5f38bbc93a5",
+      "name": "Manual Outreach Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        18688,
+        10896
+      ],
+      "webhookId": "outreach-engine"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "0cd89690-d938-4f9d-a91e-4faa22a2e774",
+      "name": "Loop Over Leads",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        19040,
+        10832
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nconst rawPhone = lead.Phone || lead.phone || '';\nconst phone = String(rawPhone).replace(/\\D/g, '');\n\nreturn {\n  json: {\n    leadId: lead.Id || '',\n    businessName: lead['Business Name'] || lead.title || '',\n    ownerName: lead['Owner Name'] || '',\n    phone: phone,\n    city: lead.City || '',\n    category: lead.Category || '',\n    website: lead.Website || '',\n    instagram: lead.Instagram || '',\n    facebook: lead.Facebook || '',\n    rating: parseFloat(lead.Rating) || 0,\n    reviews: parseInt(lead.Reviews) || 0,\n    leadScore: parseFloat(lead['Lead Score']) || 0,\n    websiteScore: parseFloat(lead['Website Score']) || 0,\n    digitalScore: parseFloat(lead['Digital Score']) || 0,\n    status: lead.Status || 'new',\n    currentStage: lead['Current Stage'] || 'intake',\n    updatedAt: lead['Updated At'] || lead['Created At'] || ''\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        19264,
+        10848
+      ],
+      "id": "1cdbb7d2-e376-413f-8415-8b8cc9765cdb",
+      "name": "Extract Lead Info"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-new",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "new",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "stage-intake",
+              "leftValue": "={{ $json.currentStage }}",
+              "rightValue": "intake",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        19488,
+        10848
+      ],
+      "id": "49f55307-c3da-44ef-9789-3843e18e9e42",
+      "name": "Already Contacted?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.first().json;\nreturn {\n  json: {\n    skipped: true,\n    reason: 'already_contacted',\n    leadId: lead.leadId || '',\n    status: lead.status,\n    currentStage: lead.currentStage\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20032,
+        10864
+      ],
+      "id": "a2344b81-52fc-4ad3-ae29-9c1511d05cef",
+      "name": "Skip Already Contacted"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "phone-check",
+              "leftValue": "={{ $json.phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        19920,
+        9952
+      ],
+      "id": "10c55fcd-7002-4b09-bbe5-f6b32ec8b6d6",
+      "name": "Has Phone?"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.ultramsg.com/instance185436/contacts/check",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "f673os74op9rm2of"
+            },
+            {
+              "name": "chatId",
+              "value": "={{ $json.phone + \"@c.us\" }}"
+            },
+            {
+              "name": "nocache",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20144,
+        9936
+      ],
+      "id": "ac238e94-4f85-4de3-a202-a0998976957b",
+      "name": "Check WhatsApp"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "wa-status",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        20352,
+        9936
+      ],
+      "id": "0551941a-65bf-4252-9377-95fd81633dab",
+      "name": "Has WhatsApp?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nlet digitalPresence = [];\nif (item.website) digitalPresence.push('Has website: ' + item.website);\nelse digitalPresence.push('NO website');\nif (item.instagram) digitalPresence.push('Has Instagram: ' + item.instagram);\nelse digitalPresence.push('NO Instagram');\nif (item.facebook) digitalPresence.push('Has Facebook: ' + item.facebook);\nelse digitalPresence.push('NO Facebook');\nif (item.rating > 0) digitalPresence.push('Google rating: ' + item.rating + ' (' + item.reviews + ' reviews)');\n\nreturn {\n  json: {\n    leadId: item.leadId,\n    businessName: item.businessName,\n    ownerName: item.ownerName,\n    phone: item.phone,\n    city: item.city,\n    category: item.category,\n    leadScore: item.leadScore,\n    websiteScore: item.websiteScore,\n    digitalScore: item.digitalScore,\n    digitalPresence: digitalPresence.join('; '),\n    hasWebsite: !!item.website,\n    hasInstagram: !!item.instagram,\n    hasFacebook: !!item.facebook\n  }\n};\n"
+      },
+      "id": "0834c9ef-6585-4d6e-82e1-159a2bd41a63",
+      "name": "Research Agent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20592,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this lead and determine the best outreach strategy. Output JSON only.\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\nOwner: {{ $json.ownerName }}\nLead Score: {{ $json.leadScore }}\nWebsite Score: {{ $json.websiteScore }}\nDigital Score: {{ $json.digitalScore }}\n\nDigital Presence:\n{{ $json.digitalPresence }}\n\nKey Facts:\n- Has website: {{ $json.hasWebsite }}\n- Has Instagram: {{ $json.hasInstagram }}\n- Has Facebook: {{ $json.hasFacebook }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You analyze local businesses in Spain for WhatsApp outreach. Return JSON only.\n\nGiven a business profile, identify:\n- The biggest digital gap (no website, no Instagram, etc.)\n- The best psychological approach (curiosity, social_proof, reciprocity, loss_aversion)\n- The specific angle to lead with\n- Tone: casual, warm, professional_friendly, respectful, or enthusiastic\n\nReturn JSON:\n{\n  \"goal\": \"one sentence\",\n  \"approach\": \"method name\",\n  \"angle\": \"specific observation\",\n  \"risk_factors\": [\"things to avoid\"],\n  \"recommended_tone\": \"one word\"\n}\n\nRules: Only valid JSON. Base angle on actual data. Never guess. No aggressive approaches.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "2d729111-8d0e-49e7-9ed1-988ebfe2377d",
+      "name": "Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        20768,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "66b0779b-6250-45c3-a698-1525d212bac5",
+      "name": "Groq Strategy",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        20768,
+        10080
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet strategy;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  strategy = JSON.parse(cleaned);\n} catch (e) {\n  strategy = {\n    goal: 'generate_interest',\n    approach: 'value_first',\n    angle: 'digital_presence_gap',\n    risk_factors: ['parse_error'],\n    recommended_tone: 'casual'\n  };\n}\n\nconst lead = $('Extract Lead Info').first().json;\nreturn {\n  json: {\n    ...lead,\n    strategy\n  }\n};\n"
+      },
+      "id": "612a1340-7f83-4f92-881f-762b82f1c147",
+      "name": "Parse Strategy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        21072,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a message plan for this lead:\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\nOwner: {{ $json.ownerName }}\n\nStrategy:\n- Goal: {{ $json.strategy.goal }}\n- Approach: {{ $json.strategy.approach }}\n- Angle: {{ $json.strategy.angle }}\n- Tone: {{ $json.strategy.recommended_tone }}\n\nDigital Presence:\n{{ $json.digitalPresence }}\n\nPlan a concise, human outreach message. JSON only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You create message blueprints for WhatsApp outreach to local businesses in Spain.\n\nGiven a business profile and strategy, design:\n- OPENING: Natural greeting referencing something specific about their business\n- MAIN POINT: Connect observation to a benefit for the owner\n- CTA: Low-friction question easy to say yes to\n\nReturn JSON:\n{\n  \"opening\": \"greeting/hook\",\n  \"main_point\": \"core message\",\n  \"cta\": \"call to action\",\n  \"psychological_trigger\": \"curiosity|reciprocity|social_proof|specificity|authenticity\"\n}\n\nRules: Only valid JSON. Opening must reference specific business data. CTA must be effortless. Under 50 words total. No AI/automation mentions.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "4871e36a-d07e-4655-a919-a89e7a2a246b",
+      "name": "Planner Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        21264,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.8
+        }
+      },
+      "id": "28d71114-dec2-49e4-a6e4-71248da4cbc8",
+      "name": "Groq Planner",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        21264,
+        10096
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet plan;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  plan = JSON.parse(cleaned);\n} catch (e) {\n  plan = {\n    opening: 'Buenas!',\n    main_point: 'Vi que no teneis web y me parecio interesante.',\n    cta: 'Si quieres te puedo hacer una muestra sin compromiso.',\n    psychological_trigger: 'curiosity'\n  };\n}\n\nconst data = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    ...data,\n    plan\n  }\n};\n"
+      },
+      "id": "d95f1e7d-7c86-49ba-b36a-0ca1e312ceb1",
+      "name": "Parse Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        21552,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a WhatsApp outreach message for this lead:\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main Point: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n- Trigger: {{ $json.plan.psychological_trigger }}\n\nWrite the final message now:",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are Mohamed, a Moroccan-Spanish digital creator in Spain. You reach out to local businesses on WhatsApp because you genuinely noticed something about them.\n\nVOICE: Texting a friend of a friend. Warm but not familiar. Use \"tu\". 2-3 short sentences max. Zero emojis or max 1 subtle one. No exclamation marks in bulk.\n\nFORBIDDEN: Corporate language, buzzwords (soluciones, estrategia, presencia digital, impacto, crecimiento), \"te ofrezco\", \"podemos ayudarte\", fake urgency, guilt, mentioning AI/automation/templates.\n\nSTRUCTURE:\n1. OBSERVATION \u00e2\u20ac\u201d Something specific about their business\n2. BRIDGE \u00e2\u20ac\u201d Connect to a consequence they care about\n3. VALUE OFFER \u00e2\u20ac\u201d One concrete free thing (not a consultation)\n4. CTA \u00e2\u20ac\u201d Question so easy to answer that ignoring it feels rude\n\nOutput ONLY the final WhatsApp message text. No JSON. No quotes. Just the message.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "f271ac69-1ae8-4f51-8abf-270349ba1e1e",
+      "name": "Writer Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        21712,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.85
+        }
+      },
+      "id": "3dc0d676-f259-4896-92bb-3c134e976efe",
+      "name": "Groq Writer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        21712,
+        10112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Review this outreach message:\n\n\"{{ $json.text }}\"\n\nFor business: {{ $('Parse Strategy').first().json.businessName }}\nCategory: {{ $('Parse Strategy').first().json.category }}\nStrategy angle: {{ $('Parse Strategy').first().json.strategy.angle }}\n\nOutput JSON review only.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Review this WhatsApp outreach message. Score each criterion 0-20, total /100.\n\nCRITERIA:\n1. AUTHENTICITY \u00e2\u20ac\u201d Sounds like a real person? Zero AI markers?\n2. PERSONALIZATION \u00e2\u20ac\u201d References something specific about THIS business?\n3. VALUE CLARITY \u00e2\u20ac\u201d Benefit clear in 5 seconds? Focus on their problem?\n4. CONVERSATION-STARTING \u00e2\u20ac\u201d Invites a reply? Easy CTA?\n5. COMPLIANCE \u00e2\u20ac\u201d Under 40 words? Natural Spanish? No forbidden patterns?\n\nReturn JSON:\n{\n  \"approved\": true/false,\n  \"quality_score\": 0-100,\n  \"breakdown\": { each criterion score },\n  \"issues\": [\"problems or empty\"],\n  \"rewrite_suggestion\": \"better version if rejected\"\n}\n\nRules: approved = true ONLY if score >= 80 AND no score below 12. If rejected, provide rewrite. Output JSON only.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "2c0e17e2-6da5-4d97-952f-f9e47db65a6b",
+      "name": "Reviewer Agent",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        22048,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "bdfd85b1-0aab-4fea-9e1b-c85d99cdc66d",
+      "name": "Groq Reviewer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        22048,
+        10112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nfunction extractJSON(raw) {\n  let s = raw.trim();\n  s = s.replace(/^```json\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  s = s.replace(/^```\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { return JSON.parse(s); } catch(e) {}\n  const start = s.indexOf('{');\n  const end = s.lastIndexOf('}');\n  if (start !== -1 && end > start) {\n    try { return JSON.parse(s.substring(start, end + 1)); } catch(e) {}\n  }\n  return null;\n}\n\nconst rawOutput = extractText($input.first().json);\nlet review = extractJSON(rawOutput);\n\nif (!review) {\n  review = { approved: false, quality_score: 0, issues: ['review_parse_error'], raw: rawOutput.substring(0, 200) };\n}\n\nconst message = extractText($('Writer Agent').first().json);\nconst lead = $('Parse Strategy').first().json;\n\nreturn {\n  json: {\n    ...lead,\n    message,\n    review\n  }\n};\n"
+      },
+      "id": "196c461d-a403-4a7c-9095-e8f305fc8ce5",
+      "name": "Parse Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        22384,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "review-check",
+              "leftValue": "={{ $json.review.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a357823d-6b27-4b14-a95d-bb109de9fbaa",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        22560,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst phone = String(item.phone || '').replace(/\\D/g, '');\nconst message = String(item.message || '');\n\nreturn {\n  json: {\n    to: phone,\n    body: message\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        22880,
+        9856
+      ],
+      "id": "517c50ff-da2f-4fd3-aa1b-ceaa1b3c81d9",
+      "name": "Prepare Send"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ultramsg.com/instance185436/messages/chat",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "f673os74op9rm2of"
+            },
+            {
+              "name": "to",
+              "value": "={{ $json.to }}"
+            },
+            {
+              "name": "body",
+              "value": "={{ $json.body }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "821fd7ba-24cc-497a-bb45-0472b3709f7e",
+      "name": "Send WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        23104,
+        9856
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '';\n    }\n  }\n  return '';\n}\n\nconst lead = $('Parse Strategy').first().json;\nconst message = extractText($('Writer Agent').first().json);\nconst whatsappResult = $input.first().json;\n\nconst now = new Date().toISOString();\nconst sent = whatsappResult.sent === 'true' || whatsappResult.message === 'ok';\n\nreturn {\n  json: {\n    'Lead Id': lead.leadId || lead.Id || '',\n    'Business Name': lead.businessName,\n    'Phone': lead.phone,\n    'Message': message,\n    'Direction': 'outbound',\n    'Channel': 'whatsapp',\n    'Status': sent ? 'sent' : 'failed',\n    'Timestamp': now,\n    'Message Id': 'msg_' + Date.now()\n  }\n};\n"
+      },
+      "id": "4a2122c1-89a6-4b0f-b01e-60c160af0401",
+      "name": "Format Message Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        23360,
+        9792
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 447650876,
+          "mode": "list",
+          "cachedResultName": "Messages",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead Id",
+              "displayName": "Lead Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Direction",
+              "displayName": "Direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Id",
+              "displayName": "Message Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "983a95ce-ce90-403a-a9f4-8f949fc45a17",
+      "name": "Log Message",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        23552,
+        9792
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    'Id': lead.leadId || lead.Id || '',\n    'Status': 'contacted',\n    'Current Stage': 'outreach_sent',\n    'Updated At': new Date().toISOString()\n  }\n};\n"
+      },
+      "id": "1e3c56b2-f198-48bd-bbcc-3019ca57ccb1",
+      "name": "Build CRM Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        23360,
+        9968
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 983710403,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Owner Name",
+              "displayName": "Owner Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram",
+              "displayName": "Instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook",
+              "displayName": "Facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Google Maps",
+              "displayName": "Google Maps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviews",
+              "displayName": "Reviews",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website Score",
+              "displayName": "Website Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Digital Score",
+              "displayName": "Digital Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current Stage",
+              "displayName": "Current Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Agent",
+              "displayName": "Assigned Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Updated At",
+              "displayName": "Updated At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Id",
+              "displayName": "Lead Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Direction",
+              "displayName": "Direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Id",
+              "displayName": "Message Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bf96275d-2e66-48f5-a6b6-2c855c972c79",
+      "name": "Update Lead Stage",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        23552,
+        9968
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "id": "405508a3-6d63-4f24-acc3-aa85fc1d79cb",
+      "name": "Wait 20s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        24096,
+        10896
+      ],
+      "webhookId": "ae7714a7-f9b0-4269-9023-099029c266c9"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'message_not_approved',\n    quality_score: $input.first().json.review.quality_score,\n    issues: $input.first().json.review.issues\n  }\n};\n"
+      },
+      "id": "a26b366c-d7f6-4f8d-a1a2-55fe23e8a3a9",
+      "name": "Return Rejected",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        22880,
+        10048
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'no_whatsapp',\n    leadId: $input.first().json.leadId || ''\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20144,
+        10336
+      ],
+      "id": "07811c3f-758c-4a71-853d-ea5fabdfd88a",
+      "name": "Skip No Phone"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'no_whatsapp',\n    leadId: $input.first().json.leadId || ''\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20592,
+        10096
+      ],
+      "id": "540b8572-e6a8-4f75-98cf-f8250efff1ae",
+      "name": "Skip No WhatsApp"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Extract Lead Info').first().json;\nreturn {\n  json: {\n    'Id': lead.leadId || '',\n    'Status': 'contacted',\n    'Current Stage': 'no_whatsapp',\n    'Updated At': new Date().toISOString()\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20816,
+        10336
+      ],
+      "id": "a0de1c2c-7478-4508-9712-afb72197db7e",
+      "name": "Prepare No WA Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+          "__rl": true
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 983710403,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Owner Name",
+              "displayName": "Owner Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram",
+              "displayName": "Instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook",
+              "displayName": "Facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Google Maps",
+              "displayName": "Google Maps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviews",
+              "displayName": "Reviews",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website Score",
+              "displayName": "Website Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Digital Score",
+              "displayName": "Digital Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current Stage",
+              "displayName": "Current Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Agent",
+              "displayName": "Assigned Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Updated At",
+              "displayName": "Updated At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Id",
+              "displayName": "Lead Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Direction",
+              "displayName": "Direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message Id",
+              "displayName": "Message Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        21008,
+        10336
+      ],
+      "id": "fbd77b7a-ae22-46d8-9ba6-c890b7f8e5df",
+      "name": "Update Lead No WhatsApp"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "id": "ee825eb3-72e5-445d-9441-1efb5f0a50ef",
+      "name": "Wait No WA 20s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        21248,
+        10336
+      ],
+      "webhookId": "1a7b4cb5-e457-4322-8257-a7cd4507e576"
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": {
+    "nodes": [
+      {
+        "parameters": {
+          "pollTimes": {
+            "item": [
+              {
+                "mode": "everyMinute"
+              }
+            ]
+          },
+          "documentId": {
+            "mode": "url",
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 983710403,
+            "mode": "list",
+            "cachedResultName": "Leads",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+          },
+          "event": "rowAdded",
+          "options": {}
+        },
+        "id": "9db84cbb-1b5f-4211-b78b-7673043cd746",
+        "name": "New Lead Detected",
+        "type": "n8n-nodes-base.googleSheetsTrigger",
+        "typeVersion": 1,
+        "position": [
+          18704,
+          10608
+        ]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "outreach-engine",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "e921631c-eba5-424a-bc63-a5f38bbc93a5",
+        "name": "Manual Outreach Trigger",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          18688,
+          10896
+        ],
+        "webhookId": "outreach-engine"
+      },
+      {
+        "parameters": {
+          "options": {
+            "reset": false
+          }
+        },
+        "id": "0cd89690-d938-4f9d-a91e-4faa22a2e774",
+        "name": "Loop Over Leads",
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          19040,
+          10832
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $input.first().json;\nconst rawPhone = lead.Phone || lead.phone || '';\nconst phone = String(rawPhone).replace(/\\D/g, '');\n\nreturn {\n  json: {\n    leadId: lead.Id || '',\n    businessName: lead['Business Name'] || lead.title || '',\n    ownerName: lead['Owner Name'] || '',\n    phone: phone,\n    city: lead.City || '',\n    category: lead.Category || '',\n    website: lead.Website || '',\n    instagram: lead.Instagram || '',\n    facebook: lead.Facebook || '',\n    rating: parseFloat(lead.Rating) || 0,\n    reviews: parseInt(lead.Reviews) || 0,\n    leadScore: parseFloat(lead['Lead Score']) || 0,\n    websiteScore: parseFloat(lead['Website Score']) || 0,\n    digitalScore: parseFloat(lead['Digital Score']) || 0,\n    status: lead.Status || 'new',\n    currentStage: lead['Current Stage'] || 'intake',\n    updatedAt: lead['Updated At'] || lead['Created At'] || ''\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          19264,
+          10848
+        ],
+        "id": "1cdbb7d2-e376-413f-8415-8b8cc9765cdb",
+        "name": "Extract Lead Info"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "status-new",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "new",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "stage-intake",
+                "leftValue": "={{ $json.currentStage }}",
+                "rightValue": "intake",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          19488,
+          10848
+        ],
+        "id": "49f55307-c3da-44ef-9789-3843e18e9e42",
+        "name": "Already Contacted?"
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $input.first().json;\nreturn {\n  json: {\n    skipped: true,\n    reason: 'already_contacted',\n    leadId: lead.leadId || '',\n    status: lead.status,\n    currentStage: lead.currentStage\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          20032,
+          10864
+        ],
+        "id": "a2344b81-52fc-4ad3-ae29-9c1511d05cef",
+        "name": "Skip Already Contacted"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "phone-check",
+                "leftValue": "={{ $json.phone }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEquals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          19920,
+          9952
+        ],
+        "id": "10c55fcd-7002-4b09-bbe5-f6b32ec8b6d6",
+        "name": "Has Phone?"
+      },
+      {
+        "parameters": {
+          "url": "=https://api.ultramsg.com/instance185436/contacts/check",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "token",
+                "value": "f673os74op9rm2of"
+              },
+              {
+                "name": "chatId",
+                "value": "={{ $json.phone + \"@c.us\" }}"
+              },
+              {
+                "name": "nocache",
+                "value": "true"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          20144,
+          9936
+        ],
+        "id": "ac238e94-4f85-4de3-a202-a0998976957b",
+        "name": "Check WhatsApp"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "wa-status",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "valid",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          20352,
+          9936
+        ],
+        "id": "0551941a-65bf-4252-9377-95fd81633dab",
+        "name": "Has WhatsApp?"
+      },
+      {
+        "parameters": {
+          "jsCode": "const item = $input.first().json;\n\nlet digitalPresence = [];\nif (item.website) digitalPresence.push('Has website: ' + item.website);\nelse digitalPresence.push('NO website');\nif (item.instagram) digitalPresence.push('Has Instagram: ' + item.instagram);\nelse digitalPresence.push('NO Instagram');\nif (item.facebook) digitalPresence.push('Has Facebook: ' + item.facebook);\nelse digitalPresence.push('NO Facebook');\nif (item.rating > 0) digitalPresence.push('Google rating: ' + item.rating + ' (' + item.reviews + ' reviews)');\n\nreturn {\n  json: {\n    leadId: item.leadId,\n    businessName: item.businessName,\n    ownerName: item.ownerName,\n    phone: item.phone,\n    city: item.city,\n    category: item.category,\n    leadScore: item.leadScore,\n    websiteScore: item.websiteScore,\n    digitalScore: item.digitalScore,\n    digitalPresence: digitalPresence.join('; '),\n    hasWebsite: !!item.website,\n    hasInstagram: !!item.instagram,\n    hasFacebook: !!item.facebook\n  }\n};\n"
+        },
+        "id": "0834c9ef-6585-4d6e-82e1-159a2bd41a63",
+        "name": "Research Agent",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          20592,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Analyze this lead and determine the best outreach strategy. Output JSON only.\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\nOwner: {{ $json.ownerName }}\nLead Score: {{ $json.leadScore }}\nWebsite Score: {{ $json.websiteScore }}\nDigital Score: {{ $json.digitalScore }}\n\nDigital Presence:\n{{ $json.digitalPresence }}\n\nKey Facts:\n- Has website: {{ $json.hasWebsite }}\n- Has Instagram: {{ $json.hasInstagram }}\n- Has Facebook: {{ $json.hasFacebook }}",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You analyze local businesses in Spain for WhatsApp outreach. Return JSON only.\n\nGiven a business profile, identify:\n- The biggest digital gap (no website, no Instagram, etc.)\n- The best psychological approach (curiosity, social_proof, reciprocity, loss_aversion)\n- The specific angle to lead with\n- Tone: casual, warm, professional_friendly, respectful, or enthusiastic\n\nReturn JSON:\n{\n  \"goal\": \"one sentence\",\n  \"approach\": \"method name\",\n  \"angle\": \"specific observation\",\n  \"risk_factors\": [\"things to avoid\"],\n  \"recommended_tone\": \"one word\"\n}\n\nRules: Only valid JSON. Base angle on actual data. Never guess. No aggressive approaches.\n"
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "id": "2d729111-8d0e-49e7-9ed1-988ebfe2377d",
+        "name": "Strategy Agent",
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          20768,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.7
+          }
+        },
+        "id": "66b0779b-6250-45c3-a698-1525d212bac5",
+        "name": "Groq Strategy",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          20768,
+          10080
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet strategy;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  strategy = JSON.parse(cleaned);\n} catch (e) {\n  strategy = {\n    goal: 'generate_interest',\n    approach: 'value_first',\n    angle: 'digital_presence_gap',\n    risk_factors: ['parse_error'],\n    recommended_tone: 'casual'\n  };\n}\n\nconst lead = $('Extract Lead Info').first().json;\nreturn {\n  json: {\n    ...lead,\n    strategy\n  }\n};\n"
+        },
+        "id": "612a1340-7f83-4f92-881f-762b82f1c147",
+        "name": "Parse Strategy",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          21072,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Create a message plan for this lead:\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\nOwner: {{ $json.ownerName }}\n\nStrategy:\n- Goal: {{ $json.strategy.goal }}\n- Approach: {{ $json.strategy.approach }}\n- Angle: {{ $json.strategy.angle }}\n- Tone: {{ $json.strategy.recommended_tone }}\n\nDigital Presence:\n{{ $json.digitalPresence }}\n\nPlan a concise, human outreach message. JSON only.",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You create message blueprints for WhatsApp outreach to local businesses in Spain.\n\nGiven a business profile and strategy, design:\n- OPENING: Natural greeting referencing something specific about their business\n- MAIN POINT: Connect observation to a benefit for the owner\n- CTA: Low-friction question easy to say yes to\n\nReturn JSON:\n{\n  \"opening\": \"greeting/hook\",\n  \"main_point\": \"core message\",\n  \"cta\": \"call to action\",\n  \"psychological_trigger\": \"curiosity|reciprocity|social_proof|specificity|authenticity\"\n}\n\nRules: Only valid JSON. Opening must reference specific business data. CTA must be effortless. Under 50 words total. No AI/automation mentions.\n"
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "id": "4871e36a-d07e-4655-a919-a89e7a2a246b",
+        "name": "Planner Agent",
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          21264,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.8
+          }
+        },
+        "id": "28d71114-dec2-49e4-a6e4-71248da4cbc8",
+        "name": "Groq Planner",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          21264,
+          10096
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nconst rawOutput = extractText($input.first().json);\nlet plan;\ntry {\n  const cleaned = rawOutput.trim().replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n  plan = JSON.parse(cleaned);\n} catch (e) {\n  plan = {\n    opening: 'Buenas!',\n    main_point: 'Vi que no teneis web y me parecio interesante.',\n    cta: 'Si quieres te puedo hacer una muestra sin compromiso.',\n    psychological_trigger: 'curiosity'\n  };\n}\n\nconst data = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    ...data,\n    plan\n  }\n};\n"
+        },
+        "id": "d95f1e7d-7c86-49ba-b36a-0ca1e312ceb1",
+        "name": "Parse Plan",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          21552,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Write a WhatsApp outreach message for this lead:\n\nBusiness: {{ $json.businessName }}\nCity: {{ $json.city }}\nCategory: {{ $json.category }}\n\nPlan:\n- Opening: {{ $json.plan.opening }}\n- Main Point: {{ $json.plan.main_point }}\n- CTA: {{ $json.plan.cta }}\n- Trigger: {{ $json.plan.psychological_trigger }}\n\nWrite the final message now:",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "You are Mohamed, a Moroccan-Spanish digital creator in Spain. You reach out to local businesses on WhatsApp because you genuinely noticed something about them.\n\nVOICE: Texting a friend of a friend. Warm but not familiar. Use \"tu\". 2-3 short sentences max. Zero emojis or max 1 subtle one. No exclamation marks in bulk.\n\nFORBIDDEN: Corporate language, buzzwords (soluciones, estrategia, presencia digital, impacto, crecimiento), \"te ofrezco\", \"podemos ayudarte\", fake urgency, guilt, mentioning AI/automation/templates.\n\nSTRUCTURE:\n1. OBSERVATION \u00e2\u20ac\u201d Something specific about their business\n2. BRIDGE \u00e2\u20ac\u201d Connect to a consequence they care about\n3. VALUE OFFER \u00e2\u20ac\u201d One concrete free thing (not a consultation)\n4. CTA \u00e2\u20ac\u201d Question so easy to answer that ignoring it feels rude\n\nOutput ONLY the final WhatsApp message text. No JSON. No quotes. Just the message.\n"
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "id": "f271ac69-1ae8-4f51-8abf-270349ba1e1e",
+        "name": "Writer Agent",
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          21712,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.85
+          }
+        },
+        "id": "3dc0d676-f259-4896-92bb-3c134e976efe",
+        "name": "Groq Writer",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          21712,
+          10112
+        ]
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Review this outreach message:\n\n\"{{ $json.text }}\"\n\nFor business: {{ $('Parse Strategy').first().json.businessName }}\nCategory: {{ $('Parse Strategy').first().json.category }}\nStrategy angle: {{ $('Parse Strategy').first().json.strategy.angle }}\n\nOutput JSON review only.",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "Review this WhatsApp outreach message. Score each criterion 0-20, total /100.\n\nCRITERIA:\n1. AUTHENTICITY \u00e2\u20ac\u201d Sounds like a real person? Zero AI markers?\n2. PERSONALIZATION \u00e2\u20ac\u201d References something specific about THIS business?\n3. VALUE CLARITY \u00e2\u20ac\u201d Benefit clear in 5 seconds? Focus on their problem?\n4. CONVERSATION-STARTING \u00e2\u20ac\u201d Invites a reply? Easy CTA?\n5. COMPLIANCE \u00e2\u20ac\u201d Under 40 words? Natural Spanish? No forbidden patterns?\n\nReturn JSON:\n{\n  \"approved\": true/false,\n  \"quality_score\": 0-100,\n  \"breakdown\": { each criterion score },\n  \"issues\": [\"problems or empty\"],\n  \"rewrite_suggestion\": \"better version if rejected\"\n}\n\nRules: approved = true ONLY if score >= 80 AND no score below 12. If rejected, provide rewrite. Output JSON only.\n"
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "id": "2c0e17e2-6da5-4d97-952f-f9e47db65a6b",
+        "name": "Reviewer Agent",
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          22048,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "model": "llama-3.1-8b-instant",
+          "options": {
+            "temperature": 0.3
+          }
+        },
+        "id": "bdfd85b1-0aab-4fea-9e1b-c85d99cdc66d",
+        "name": "Groq Reviewer",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          22048,
+          10112
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '{}';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '{}';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '{}';\n    }\n  }\n  return JSON.stringify(nodeOutput);\n}\n\nfunction extractJSON(raw) {\n  let s = raw.trim();\n  s = s.replace(/^```json\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  s = s.replace(/^```\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  try { return JSON.parse(s); } catch(e) {}\n  const start = s.indexOf('{');\n  const end = s.lastIndexOf('}');\n  if (start !== -1 && end > start) {\n    try { return JSON.parse(s.substring(start, end + 1)); } catch(e) {}\n  }\n  return null;\n}\n\nconst rawOutput = extractText($input.first().json);\nlet review = extractJSON(rawOutput);\n\nif (!review) {\n  review = { approved: false, quality_score: 0, issues: ['review_parse_error'], raw: rawOutput.substring(0, 200) };\n}\n\nconst message = extractText($('Writer Agent').first().json);\nconst lead = $('Parse Strategy').first().json;\n\nreturn {\n  json: {\n    ...lead,\n    message,\n    review\n  }\n};\n"
+        },
+        "id": "196c461d-a403-4a7c-9095-e8f305fc8ce5",
+        "name": "Parse Review",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          22384,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "review-check",
+                "leftValue": "={{ $json.review.approved }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "a357823d-6b27-4b14-a95d-bb109de9fbaa",
+        "name": "Approved?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          22560,
+          9920
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const item = $input.first().json;\nconst phone = String(item.phone || '').replace(/\\D/g, '');\nconst message = String(item.message || '');\n\nreturn {\n  json: {\n    to: phone,\n    body: message\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          22880,
+          9856
+        ],
+        "id": "517c50ff-da2f-4fd3-aa1b-ceaa1b3c81d9",
+        "name": "Prepare Send"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.ultramsg.com/instance185436/messages/chat",
+          "sendBody": true,
+          "contentType": "form-urlencoded",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "token",
+                "value": "f673os74op9rm2of"
+              },
+              {
+                "name": "to",
+                "value": "={{ $json.to }}"
+              },
+              {
+                "name": "body",
+                "value": "={{ $json.body }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "821fd7ba-24cc-497a-bb45-0472b3709f7e",
+        "name": "Send WhatsApp",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          23104,
+          9856
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "function extractText(nodeOutput) {\n  if (!nodeOutput) return '';\n  if (typeof nodeOutput === 'string') return nodeOutput;\n  if (nodeOutput.text) return nodeOutput.text;\n  if (nodeOutput.response && nodeOutput.response.generations && nodeOutput.response.generations[0] && nodeOutput.response.generations[0][0]) {\n    return nodeOutput.response.generations[0][0].text || '';\n  }\n  if (typeof nodeOutput.response === 'string') return nodeOutput.response;\n  if (nodeOutput.output) {\n    if (typeof nodeOutput.output === 'string') return nodeOutput.output;\n    if (nodeOutput.output[0] && nodeOutput.output[0].content && nodeOutput.output[0].content[0]) {\n      return nodeOutput.output[0].content[0].text || '';\n    }\n  }\n  return '';\n}\n\nconst lead = $('Parse Strategy').first().json;\nconst message = extractText($('Writer Agent').first().json);\nconst whatsappResult = $input.first().json;\n\nconst now = new Date().toISOString();\nconst sent = whatsappResult.sent === 'true' || whatsappResult.message === 'ok';\n\nreturn {\n  json: {\n    'Lead Id': lead.leadId || lead.Id || '',\n    'Business Name': lead.businessName,\n    'Phone': lead.phone,\n    'Message': message,\n    'Direction': 'outbound',\n    'Channel': 'whatsapp',\n    'Status': sent ? 'sent' : 'failed',\n    'Timestamp': now,\n    'Message Id': 'msg_' + Date.now()\n  }\n};\n"
+        },
+        "id": "4a2122c1-89a6-4b0f-b01e-60c160af0401",
+        "name": "Format Message Record",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          23360,
+          9792
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "mode": "url",
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 447650876,
+            "mode": "list",
+            "cachedResultName": "Messages",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=447650876"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Lead Id",
+                "displayName": "Lead Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Business Name",
+                "displayName": "Business Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Phone",
+                "displayName": "Phone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Direction",
+                "displayName": "Direction",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Channel",
+                "displayName": "Channel",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Status",
+                "displayName": "Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Timestamp",
+                "displayName": "Timestamp",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message Id",
+                "displayName": "Message Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "id": "983a95ce-ce90-403a-a9f4-8f949fc45a17",
+        "name": "Log Message",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          23552,
+          9792
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $('Parse Strategy').first().json;\nreturn {\n  json: {\n    'Id': lead.leadId || lead.Id || '',\n    'Status': 'contacted',\n    'Current Stage': 'outreach_sent',\n    'Updated At': new Date().toISOString()\n  }\n};\n"
+        },
+        "id": "1e3c56b2-f198-48bd-bbcc-3019ca57ccb1",
+        "name": "Build CRM Update",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          23360,
+          9968
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "mode": "url",
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 983710403,
+            "mode": "list",
+            "cachedResultName": "Leads",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [
+              "Id"
+            ],
+            "schema": [
+              {
+                "id": "Id",
+                "displayName": "Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Business Name",
+                "displayName": "Business Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Owner Name",
+                "displayName": "Owner Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Phone",
+                "displayName": "Phone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category",
+                "displayName": "Category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Website",
+                "displayName": "Website",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Instagram",
+                "displayName": "Instagram",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Facebook",
+                "displayName": "Facebook",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Google Maps",
+                "displayName": "Google Maps",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Rating",
+                "displayName": "Rating",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Reviews",
+                "displayName": "Reviews",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Website Score",
+                "displayName": "Website Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Digital Score",
+                "displayName": "Digital Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Lead Score",
+                "displayName": "Lead Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Status",
+                "displayName": "Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Current Stage",
+                "displayName": "Current Stage",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Assigned Agent",
+                "displayName": "Assigned Agent",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Source",
+                "displayName": "Source",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Created At",
+                "displayName": "Created At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Updated At",
+                "displayName": "Updated At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Lead Id",
+                "displayName": "Lead Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Direction",
+                "displayName": "Direction",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Channel",
+                "displayName": "Channel",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Timestamp",
+                "displayName": "Timestamp",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message Id",
+                "displayName": "Message Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "row_number",
+                "displayName": "row_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "readOnly": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "id": "bf96275d-2e66-48f5-a6b6-2c855c972c79",
+        "name": "Update Lead Stage",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          23552,
+          9968
+        ]
+      },
+      {
+        "parameters": {
+          "amount": 20
+        },
+        "id": "405508a3-6d63-4f24-acc3-aa85fc1d79cb",
+        "name": "Wait 20s",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          24096,
+          10896
+        ],
+        "webhookId": "ae7714a7-f9b0-4269-9023-099029c266c9"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'message_not_approved',\n    quality_score: $input.first().json.review.quality_score,\n    issues: $input.first().json.review.issues\n  }\n};\n"
+        },
+        "id": "a26b366c-d7f6-4f8d-a1a2-55fe23e8a3a9",
+        "name": "Return Rejected",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          22880,
+          10048
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'no_whatsapp',\n    leadId: $input.first().json.leadId || ''\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          20144,
+          10336
+        ],
+        "id": "07811c3f-758c-4a71-853d-ea5fabdfd88a",
+        "name": "Skip No Phone"
+      },
+      {
+        "parameters": {
+          "jsCode": "return {\n  json: {\n    skipped: true,\n    reason: 'no_whatsapp',\n    leadId: $input.first().json.leadId || ''\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          20592,
+          10096
+        ],
+        "id": "540b8572-e6a8-4f75-98cf-f8250efff1ae",
+        "name": "Skip No WhatsApp"
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $('Extract Lead Info').first().json;\nreturn {\n  json: {\n    'Id': lead.leadId || '',\n    'Status': 'contacted',\n    'Current Stage': 'no_whatsapp',\n    'Updated At': new Date().toISOString()\n  }\n};\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          20816,
+          10336
+        ],
+        "id": "a0de1c2c-7478-4508-9712-afb72197db7e",
+        "name": "Prepare No WA Update"
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "mode": "url",
+            "value": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit",
+            "__rl": true
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 983710403,
+            "mode": "list",
+            "cachedResultName": "Leads",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TQPHJJTV9XMBh_QBg4OZrMwegts8P2jauR8DJeH4g_M/edit#gid=983710403"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [
+              "Id"
+            ],
+            "schema": [
+              {
+                "id": "Id",
+                "displayName": "Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Business Name",
+                "displayName": "Business Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Owner Name",
+                "displayName": "Owner Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Phone",
+                "displayName": "Phone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Category",
+                "displayName": "Category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Website",
+                "displayName": "Website",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Instagram",
+                "displayName": "Instagram",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Facebook",
+                "displayName": "Facebook",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Google Maps",
+                "displayName": "Google Maps",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Rating",
+                "displayName": "Rating",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Reviews",
+                "displayName": "Reviews",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Website Score",
+                "displayName": "Website Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Digital Score",
+                "displayName": "Digital Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Lead Score",
+                "displayName": "Lead Score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Status",
+                "displayName": "Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Current Stage",
+                "displayName": "Current Stage",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Assigned Agent",
+                "displayName": "Assigned Agent",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Source",
+                "displayName": "Source",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Created At",
+                "displayName": "Created At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Updated At",
+                "displayName": "Updated At",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Lead Id",
+                "displayName": "Lead Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Direction",
+                "displayName": "Direction",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Channel",
+                "displayName": "Channel",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Timestamp",
+                "displayName": "Timestamp",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message Id",
+                "displayName": "Message Id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "row_number",
+                "displayName": "row_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "readOnly": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          21008,
+          10336
+        ],
+        "id": "fbd77b7a-ae22-46d8-9ba6-c890b7f8e5df",
+        "name": "Update Lead No WhatsApp"
+      },
+      {
+        "parameters": {
+          "amount": 20
+        },
+        "id": "ee825eb3-72e5-445d-9441-1efb5f0a50ef",
+        "name": "Wait No WA 20s",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          21248,
+          10336
+        ],
+        "webhookId": "1a7b4cb5-e457-4322-8257-a7cd4507e576"
+      }
+    ],
+    "connections": {
+      "New Lead Detected": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Leads",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Manual Outreach Trigger": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Leads",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Over Leads": {
+        "main": [
+          [],
+          [
+            {
+              "node": "Extract Lead Info",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract Lead Info": {
+        "main": [
+          [
+            {
+              "node": "Already Contacted?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Already Contacted?": {
+        "main": [
+          [
+            {
+              "node": "Has Phone?",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Skip Already Contacted",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Skip Already Contacted": {
+        "main": [
+          [
+            {
+              "node": "Wait 20s",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Phone?": {
+        "main": [
+          [
+            {
+              "node": "Check WhatsApp",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Skip No Phone",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Check WhatsApp": {
+        "main": [
+          [
+            {
+              "node": "Has WhatsApp?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has WhatsApp?": {
+        "main": [
+          [
+            {
+              "node": "Research Agent",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Skip No WhatsApp",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Research Agent": {
+        "main": [
+          [
+            {
+              "node": "Strategy Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Strategy": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Strategy Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Strategy Agent": {
+        "main": [
+          [
+            {
+              "node": "Parse Strategy",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Strategy": {
+        "main": [
+          [
+            {
+              "node": "Planner Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Planner": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Planner Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Planner Agent": {
+        "main": [
+          [
+            {
+              "node": "Parse Plan",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Plan": {
+        "main": [
+          [
+            {
+              "node": "Writer Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Writer": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Writer Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Writer Agent": {
+        "main": [
+          [
+            {
+              "node": "Reviewer Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Reviewer": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Reviewer Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Reviewer Agent": {
+        "main": [
+          [
+            {
+              "node": "Parse Review",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Review": {
+        "main": [
+          [
+            {
+              "node": "Approved?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Approved?": {
+        "main": [
+          [
+            {
+              "node": "Prepare Send",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Return Rejected",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Send": {
+        "main": [
+          [
+            {
+              "node": "Send WhatsApp",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send WhatsApp": {
+        "main": [
+          [
+            {
+              "node": "Format Message Record",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Build CRM Update",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Format Message Record": {
+        "main": [
+          [
+            {
+              "node": "Log Message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build CRM Update": {
+        "main": [
+          [
+            {
+              "node": "Update Lead Stage",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Lead Stage": {
+        "main": [
+          [
+            {
+              "node": "Wait 20s",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait 20s": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Leads",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Return Rejected": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Leads",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Skip No Phone": {
+        "main": [
+          [
+            {
+              "node": "Prepare No WA Update",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Skip No WhatsApp": {
+        "main": [
+          [
+            {
+              "node": "Prepare No WA Update",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare No WA Update": {
+        "main": [
+          [
+            {
+              "node": "Update Lead No WhatsApp",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Lead No WhatsApp": {
+        "main": [
+          [
+            {
+              "node": "Wait No WA 20s",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait No WA 20s": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Leads",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": []
   },
-  "staticData": null,
   "tags": [],
-  "triggerCount": 0
+  "meta": null,
+  "parentFolderId": null,
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true
 }
